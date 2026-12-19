@@ -1,0 +1,150 @@
+import { writeFile, rename } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
+
+const repository = 'd3a0g/playspace-releases'
+const web = `https://github.com/${repository}/releases`
+const api = `https://api.github.com/repos/${repository}/releases`
+const output = new URL('../src/releases.json', import.meta.url)
+const stableTag = /^v\d+\.\d+\.\d+$/
+
+// Editorial summaries of the public releases. Never send raw GitHub Markdown to the browser.
+const summaries = {
+  '2.4.0': {
+    ru: 'Performance записывает показатели ПК и сравнивает игровые сессии. Doctor помогает найти причины проблем с запуском. Появились сезонные темы и обновления оформления через Live Design.',
+    en: 'Performance records hardware metrics and compares game sessions. Doctor helps diagnose launch issues. Seasonal themes and Live Design updates bring new looks to the launcher.',
+  },
+  '2.3.0': {
+    ru: 'Сборки Thunderstore можно сравнивать и передавать друзьям. Мастерская проверяет зависимости, восстанавливает файлы и обновляет отдельные моды.',
+    en: 'Compare Thunderstore mod packs and share them with friends. Workshop checks dependencies, restores files and updates individual mods.',
+  },
+  '2.2.0': {
+    ru: 'Зимняя тема объединила библиотеку, настройки, мастерскую и режим большого экрана. В настройках можно выбрать сезонное оформление и уменьшить движение снега.',
+    en: 'The winter theme extends across the library, settings, Workshop and Big Screen. Choose seasonal styling or reduce snow motion in settings.',
+  },
+  '2.1.0': {
+    ru: 'В библиотеке появились умные коллекции и профили запуска. PlaySpace создаёт резервные копии сохранений после игры и пропускает дубликаты.',
+    en: 'The library gains smart collections and launch profiles. PlaySpace can back up saves after a game closes and skip duplicates.',
+  },
+  '2.0.0': {
+    ru: 'Обновлённый интерфейс доступен на русском и английском языках. Добавлен режим большого экрана с управлением с клавиатуры или геймпада.',
+    en: 'A redesigned interface supports Russian and English. Big Screen mode lets you navigate with a keyboard or a gamepad.',
+  },
+  '1.0.6': {
+    ru: 'Лаунчер загружает обновления, проверяет контрольную сумму установщика и перезапускается после установки. В библиотеке можно объединять дубликаты игр.',
+    en: 'The launcher downloads updates, checks the installer checksum and restarts after installation. Duplicate games can be merged in the library.',
+  },
+  '1.0.5': {
+    ru: 'Добавлены установщик, мастер первого запуска и история версий. Расширена поддержка модов и графических настроек.',
+    en: 'An installer, a setup wizard and release history are now available. More games support mods and graphics settings.',
+  },
+  '1.0.4': {
+    ru: 'Появились центр загрузок, наборы модов и собственные коллекции. Поиск по Ctrl+K охватывает игры, рекомендации и команды.',
+    en: 'A download center, mod sets and custom collections join the launcher. Ctrl+K searches games, recommendations and commands.',
+  },
+  '1.0.3': {
+    ru: 'Исходный код опубликован под лицензией MIT. Обновлены поиск и коллекции, добавлена навигация с помощью Escape.',
+    en: 'The source code is available under the MIT license. Search and collections have been updated, and Escape now navigates back.',
+  },
+  '1.0.2': {
+    ru: 'Программа получила имя LauncherPlaySpace.exe. Библиотека, статистика Steam и настройки остались в прежнем хранилище.',
+    en: 'The app was renamed to LauncherPlaySpace.exe. Library data, Steam statistics and settings stayed in their original location.',
+  },
+  '1.0.1': {
+    ru: 'Появились регулярная проверка обновлений и уведомления Windows. Подключённый профиль Steam показывает время в играх и достижения.',
+    en: 'The launcher checks regularly for updates and shows Windows notifications. Linked Steam profiles display playtime and achievements.',
+  },
+}
+
+function readAsset(release, name) {
+  const found = release.assets.filter(a => a.name === name && a.state === 'uploaded')
+  if (!found.length) return null
+  const [a] = found
+  const url = `${web}/download/${release.tag_name}/${name}`
+  if (
+    found.length !== 1 || a.browser_download_url !== url ||
+    !Number.isSafeInteger(a.size) || a.size <= 0 ||
+    !Number.isSafeInteger(a.download_count) || a.download_count < 0 ||
+    (a.digest != null && !/^sha256:[0-9a-f]{64}$/.test(a.digest))
+  ) throw new Error(`Invalid GitHub release asset: ${name}`)
+  return { name, url, size: a.size, sha256: a.digest?.slice(7) ?? null, downloads: a.download_count }
+}
+
+function normalise(row) {
+  const tag = row.tag_name
+  if (
+    row.draft !== false || row.prerelease !== false || !stableTag.test(tag) ||
+    row.html_url !== `${web}/tag/${tag}` || !Array.isArray(row.assets) ||
+    typeof row.published_at !== 'string' || !Number.isFinite(Date.parse(row.published_at))
+  ) throw new Error('Invalid public release metadata')
+  const version = tag.slice(1)
+  const base = version === '1.0.1' ? 'PLAYSPACE' : 'LauncherPlaySpace'
+  return {
+    version,
+    publishedAt: new Date(row.published_at).toISOString(),
+    url: row.html_url,
+    summary: summaries[version] ?? {
+      ru: 'Подробный список изменений доступен на странице выпуска в GitHub.',
+      en: 'Read the full list of changes on the GitHub release page.',
+    },
+    setup: readAsset(row, `${base}-${version}-Setup.exe`),
+    zip: readAsset(row, `${base}-${version}-win-x64.zip`),
+    checksums: readAsset(row, 'SHA256SUMS.txt'),
+  }
+}
+
+export function snapshot(rows, latestRow, now = new Date()) {
+  const latest = normalise(latestRow)
+  const seen = new Set()
+  const releases = []
+  for (const row of rows) {
+    if (row.draft || row.prerelease || !stableTag.test(row.tag_name)) continue
+    if (seen.has(row.tag_name)) throw new Error('Duplicate release in paginated GitHub results')
+    seen.add(row.tag_name)
+    releases.push(row.tag_name === latestRow.tag_name ? latest : normalise(row))
+  }
+  if (!seen.has(latestRow.tag_name)) throw new Error('Latest release absent from public history')
+  if (!releases.some(r => r.setup || r.zip)) throw new Error('No supported Windows release packages found')
+  releases.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
+  const totalDownloads = releases.reduce(
+    (sum, r) => sum + (r.setup?.downloads ?? 0) + (r.zip?.downloads ?? 0), 0,
+  )
+  if (!Number.isSafeInteger(totalDownloads)) throw new Error('Invalid total download count')
+  return { updatedAt: now.toISOString(), totalDownloads, latest, releases }
+}
+
+// Only build-time code contacts GitHub. Authentication is optional for this public repo.
+async function get(path) {
+  const headers = {
+    Accept: 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+    'User-Agent': 'PlaySpace-Website',
+  }
+  if (process.env.GITHUB_ACTIONS === 'true' && process.env.GITHUB_TOKEN) {
+    headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`
+  }
+  const response = await fetch(api + path, { headers, redirect: 'error', signal: AbortSignal.timeout(20000) })
+  if (!response.ok) throw new Error(`GitHub Releases returned HTTP ${response.status}`)
+  return response.json()
+}
+
+export async function collect(read = get) {
+  const rows = []
+  const firstTags = new Set()
+  for (let page = 1; ; page++) {
+    const next = await read(`?per_page=100&page=${page}`)
+    if (!Array.isArray(next)) throw new Error('Missing GitHub release list')
+    if (next.length && firstTags.has(next[0].tag_name)) throw new Error('Repeated release page')
+    if (next.length) firstTags.add(next[0].tag_name)
+    rows.push(...next)
+    if (next.length < 100) break
+  }
+  return snapshot(rows, await read('/latest'))
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const data = await collect()
+  const temp = new URL('./releases.json.tmp', output)
+  await writeFile(temp, JSON.stringify(data, null, 2) + '\n')
+  await rename(temp, output)
+  console.log(`PlaySpace ${data.latest.version} • ${data.releases.length} releases • ${data.totalDownloads} Setup and ZIP downloads`)
+}

@@ -1,0 +1,274 @@
+import {
+  ArrowDownToLine,
+  ArrowRight,
+  ArrowUpRight,
+  ChevronDown,
+  FileArchive,
+  FileCheck2,
+  LifeBuoy,
+} from 'lucide-react'
+import { base, pathFor, type Lang, fallback, dateText, sizeText } from './site'
+import feed, { type Asset as Package } from './feed'
+
+type Props = { lang: Lang }
+
+const { latest, releases } = feed
+
+function Orbit() {
+  return (
+    <picture className="ps-sub-orbit">
+      <source media="(max-width: 760px)" srcSet={base + 'sky/orbit-960.webp'} />
+      <img src={base + 'sky/orbit-1904.webp'} alt="" fetchPriority="high" />
+    </picture>
+  )
+}
+
+function Published({ lang, date }: Props & { date?: string }) {
+  return date && Number.isFinite(Date.parse(date)) ? (
+    <time dateTime={date}>{dateText(lang, date)}</time>
+  ) : null
+}
+
+function PackageButton({
+  lang,
+  file,
+  zip = false,
+  primary = false,
+}: Props & {
+  file: Package
+  zip?: boolean
+  primary?: boolean
+}) {
+  const Icon = zip ? FileArchive : ArrowDownToLine
+  return (
+    <a className={primary ? 'btn primary' : 'btn'} href={file.url}>
+      <Icon size={20} aria-hidden="true" />
+      {lang === 'ru' ? 'Скачать' : 'Download'} {zip ? 'ZIP' : 'Setup'}
+      {file.size > 0 && <span className="ps-sub-size">{sizeText(lang, file.size)}</span>}
+    </a>
+  )
+}
+
+function Verification({ lang }: Props) {
+  const ru = lang === 'ru'
+  const files = [latest?.setup, latest?.zip].filter((file): file is Package =>
+    Boolean(file?.url && file.name),
+  )
+  return (
+    <>
+      <h3>{ru ? 'Проверка загрузки' : 'Verify your download'}</h3>
+      <p>
+        {ru
+          ? 'Перед запуском сравните SHA-256 скачанного файла с контрольной суммой для той же версии. Если они отличаются, удалите файл и скачайте его заново с GitHub.'
+          : 'Before opening the file, compare its SHA-256 hash with the checksum for the same version. If they differ, delete the file and download it again from GitHub.'}
+      </p>
+      {latest?.version === '2.4.0' && (
+        <p>
+          {ru
+            ? 'Установщик 2.4.0 не подписан Windows Authenticode. При запуске Windows может показать предупреждение. При автоматическом обновлении PlaySpace отдельно проверяет подпись пакета.'
+            : 'The 2.4.0 installer has no Windows Authenticode signature. Windows may show a warning when you run it. PlaySpace checks a separate package signature during automatic updates.'}
+        </p>
+      )}
+      <a className="textlink" href={latest?.checksums?.url || latest?.url || fallback}>
+        <FileCheck2 size={18} aria-hidden="true" />
+        {latest?.checksums?.url ? 'SHA256SUMS.txt' : ru ? 'Файлы на GitHub' : 'Files on GitHub'}
+      </a>
+      {files.length > 0 && (
+        <details className="ps-sub-hash">
+          <summary>
+            {ru ? 'Как проверить SHA-256 в PowerShell' : 'How to check SHA-256 in PowerShell'}
+            <ChevronDown size={18} aria-hidden="true" />
+          </summary>
+          <p>
+            {ru
+              ? 'Откройте PowerShell в папке загрузки. Выполните команду для своего файла и сравните значение Hash с опубликованной суммой. Регистр букв не важен.'
+              : 'Open PowerShell in your download folder. Run the command for your file and compare the Hash value with the published checksum. Letter case does not matter.'}
+          </p>
+          {files.map((file) => (
+            <div key={file.name}>
+              <code>{`Get-FileHash -Algorithm SHA256 -LiteralPath ".\\${file.name}"`}</code>
+              {file.sha256 && <samp>SHA-256 · {file.sha256}</samp>}
+            </div>
+          ))}
+        </details>
+      )}
+    </>
+  )
+}
+
+export function Download({ lang }: Props) {
+  const ru = lang === 'ru'
+  const setup = latest?.setup
+  const zip = latest?.zip
+  return (
+    <>
+      <div className="ps-sub-hero">
+        <Orbit />
+        <div className="wrap">
+          <div className="eyebrow">Windows 10 / 11 · x64</div>
+          <h1>
+            {ru ? 'Скачать' : 'Download'} <span>PlaySpace</span>
+          </h1>
+          <p className="ps-sub-lead">
+            {ru
+              ? 'Бесплатный лаунчер для игр, модов и сохранений. Установите его или запустите из папки.'
+              : 'A free launcher for your games, mods and saves. Use the installer or run PlaySpace from an extracted folder.'}
+          </p>
+          <div className="ps-sub-actions">
+            {setup?.url && <PackageButton lang={lang} file={setup} primary />}
+            {zip?.url && <PackageButton lang={lang} file={zip} zip primary={!setup?.url} />}
+            {!setup?.url && !zip?.url && (
+              <a className="btn primary" href={fallback}>
+                {ru ? 'Последний выпуск на GitHub' : 'Latest release on GitHub'}{' '}
+                <ArrowUpRight size={19} aria-hidden="true" />
+              </a>
+            )}
+          </div>
+          <div className="ps-sub-meta">
+            {latest?.version && <strong>v{latest.version}</strong>}
+            <Published lang={lang} date={latest?.publishedAt} />
+            <a className="textlink" href={pathFor(lang, 'updates')}>
+              {ru ? 'Что нового' : 'What’s new'} <ArrowRight size={16} aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </div>
+      <section className="wrap ps-sub-install">
+        <div>
+          <h2>{ru ? 'Как установить' : 'How to install'}</h2>
+          <a className="textlink" href="https://t.me/PlaySpaceSupport_bot">
+            <LifeBuoy size={18} aria-hidden="true" />
+            {ru ? 'Техническая поддержка' : 'Technical support'}
+          </a>
+        </div>
+        <div className="ps-sub-guide">
+          <div>
+            <h3>{ru ? 'Системные требования' : 'System requirements'}</h3>
+            <p>
+              {ru
+                ? 'Подойдёт Windows 10 версии 1809 или новее либо Windows 11 на компьютере x64. Обоим вариантам нужен Microsoft Edge WebView2 Runtime. Установщик может загрузить его через интернет. Для запуска из ZIP установите компонент заранее.'
+                : 'Use a PC running Windows 10 version 1809 or later or Windows 11 on x64. Both packages require Microsoft Edge WebView2 Runtime. Setup can download it online. For the ZIP version, install the runtime first.'}
+            </p>
+            <a
+              className="textlink"
+              href="https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download"
+            >
+              {ru ? 'WebView2 на сайте Microsoft' : 'Get WebView2 from Microsoft'}{' '}
+              <ArrowUpRight size={17} aria-hidden="true" />
+            </a>
+          </div>
+          {setup?.url && (
+            <div>
+              <h3>{ru ? 'Установщик Setup' : 'Setup installer'}</h3>
+              <p>
+                {ru
+                  ? 'Скачайте EXE, проверьте файл и запустите установщик. Следуйте подсказкам на экране. Если вы обновляете PlaySpace, сначала закройте лаунчер и установите новую версию поверх текущей.'
+                  : 'Download the EXE, verify the file and run the installer. Follow the on-screen instructions. If you’re updating PlaySpace, close the launcher first and install the new version over the existing one.'}
+              </p>
+            </div>
+          )}
+          {zip?.url && (
+            <div>
+              <h3>{ru ? 'Версия в ZIP' : 'Portable ZIP'}</h3>
+              <p>
+                {ru
+                  ? 'Проверьте архив и распакуйте его целиком в отдельную папку. Откройте LauncherPlaySpace.exe из этой папки. Все файлы архива должны оставаться вместе.'
+                  : 'Verify the archive and extract all of its contents into a separate folder. Open LauncherPlaySpace.exe from that folder. Keep all extracted files together.'}
+              </p>
+            </div>
+          )}
+          <div>
+            <Verification lang={lang} />
+          </div>
+        </div>
+      </section>
+    </>
+  )
+}
+
+export function Updates({ lang }: Props) {
+  const ru = lang === 'ru'
+  const count = feed.totalDownloads
+  const plural = new Intl.PluralRules(lang).select(count)
+  const downloads = ru
+    ? (plural === 'one' ? 'загрузка' : plural === 'few' ? 'загрузки' : 'загрузок') +
+      ' Setup и ZIP за всё время'
+    : (count === 1 ? 'Setup or ZIP download' : 'Setup and ZIP downloads') + ' across all releases'
+  return (
+    <>
+      <div className="ps-sub-hero ps-sub-history">
+        <Orbit />
+        <div className="wrap">
+          <div className="eyebrow">PlaySpace · Windows x64</div>
+          <h1>{ru ? 'История версий' : 'Release history'}</h1>
+          <a className="btn primary" href={pathFor(lang, 'download')}>
+            <ArrowDownToLine size={19} aria-hidden="true" />
+            {ru ? 'Скачать PlaySpace' : 'Download PlaySpace'} {latest?.version}
+          </a>
+          {Number.isSafeInteger(count) && count >= 0 && Number.isFinite(Date.parse(feed.updatedAt)) && (
+            <p className="ps-sub-stats">
+              <strong>{count.toLocaleString(ru ? 'ru-RU' : 'en-US')}</strong>
+              {downloads}
+              <span>
+                {ru ? 'Данные на' : 'As of'} <Published lang={lang} date={feed.updatedAt} />
+              </span>
+            </p>
+          )}
+        </div>
+      </div>
+      <div className="wrap ps-sub-versions">
+        {releases?.length ? (
+          releases.map((release) => (
+            <article className="ps-sub-release" key={release.version} id={'v' + release.version}>
+              <div>
+                <h2>
+                  {release.version}{' '}
+                  {release.version === latest?.version && <small>{ru ? 'Актуальная' : 'Latest'}</small>}
+                </h2>
+                <Published lang={lang} date={release.publishedAt} />
+              </div>
+              <div>
+                <p>{release.summary?.[lang]}</p>
+                <a
+                  href={release.url || fallback}
+                  className="textlink"
+                  aria-label={(ru ? 'Выпуск на GitHub ' : 'Release on GitHub ') + release.version}
+                >
+                  {ru ? 'Выпуск на GitHub' : 'Release on GitHub'}{' '}
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+              </div>
+              <div className="ps-sub-packages">
+                {release.setup?.url && (
+                  <a
+                    className="btn"
+                    href={release.setup.url}
+                    aria-label={(ru ? 'Скачать Setup ' : 'Download Setup ') + release.version}
+                  >
+                    <ArrowDownToLine size={16} aria-hidden="true" />
+                    Setup
+                  </a>
+                )}
+                {release.zip?.url && (
+                  <a
+                    className="btn"
+                    href={release.zip.url}
+                    aria-label={(ru ? 'Скачать ZIP ' : 'Download ZIP ') + release.version}
+                  >
+                    <FileArchive size={16} aria-hidden="true" />
+                    ZIP
+                  </a>
+                )}
+              </div>
+            </article>
+          ))
+        ) : (
+          <a className="textlink" href={fallback}>
+            {ru ? 'Последний выпуск на GitHub' : 'Latest release on GitHub'}{' '}
+            <ArrowUpRight size={17} aria-hidden="true" />
+          </a>
+        )}
+      </div>
+    </>
+  )
+}
