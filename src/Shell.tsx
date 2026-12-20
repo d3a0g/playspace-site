@@ -6,6 +6,7 @@ import {
   Menu,
   MessageCircle,
   Send,
+  ShieldCheck,
   X,
 } from 'lucide-react'
 import { base, pathFor, docs, repo, type Lang, type Page } from './site'
@@ -77,6 +78,7 @@ export function Header({ lang, page }: Local & { page: Page }) {
             <a
               className="btn primary compact"
               href={pathFor(lang, 'download')}
+              data-download="page"
               aria-current={page === 'download' ? 'page' : undefined}
             >
               <DownloadIcon size={17} />
@@ -168,10 +170,48 @@ export function Footer({ lang }: Local) {
           <Send size={16} />
           Telegram
         </a>
-        <a href={pathFor(lang, 'download')} className="textlink">
+        <button id="privacy-open" aria-controls="site-privacy" aria-expanded="false" hidden>
+          <ShieldCheck size={16} aria-hidden="true" />
+          {ru ? 'Статистика сайта' : 'Site analytics'}
+        </button>
+        <a href={pathFor(lang, 'download')} data-download="page" className="textlink">
           {ru ? 'Скачать' : 'Download'} <DownloadIcon size={16} />
         </a>
       </div>
+      <aside id="site-privacy" aria-labelledby="privacy-title" aria-describedby="privacy-description" hidden>
+        <div className="privacy-heading">
+          <ShieldCheck size={22} aria-hidden="true" />
+          <h2 id="privacy-title">{ru ? 'Статистика сайта' : 'Site analytics'}</h2>
+          <button id="privacy-close" aria-label={ru ? 'Закрыть' : 'Close'}>
+            <X size={19} aria-hidden="true" />
+          </button>
+        </div>
+        <p id="privacy-description">
+          {ru
+            ? 'Разрешите PlaySpace считать посещения сайта и нажатия на кнопки загрузки? Это поможет понять, откуда о нас узнают.'
+            : 'May PlaySpace count visits and clicks on download buttons? This helps us understand how people find us.'}
+        </p>
+        <details>
+          <summary>
+            {ru ? 'Какие данные отправляются' : 'What data is sent'}
+            <ChevronDown size={16} aria-hidden="true" />
+          </summary>
+          <p>
+            {ru
+              ? 'С вашего разрешения сайт отправляет только тип действия, категорию источника и код кампании на сервер PlaySpace. Адреса страниц и идентификаторы посетителей не передаются. Сервер не сохраняет IP в базе статистики.'
+              : 'With your permission the site sends only the action type, source category and campaign code to PlaySpace. No page addresses or visitor IDs are sent. The analytics database does not store IP addresses.'}
+          </p>
+          <p>
+            {ru
+              ? 'Сайт хранит выбор в браузере, а категории перехода — во вкладке. Измените решение внизу страницы. Отказ не влияет на скачивание. У лаунчера отдельные настройки.'
+              : 'Your browser saves this choice and keeps the categories in this tab. You can change your choice in the footer. Downloads always work. The launcher has separate settings.'}
+          </p>
+        </details>
+        <div className="privacy-choices">
+          <button className="btn compact" id="privacy-accept">{ru ? 'Разрешить' : 'Allow'}</button>
+          <button className="btn compact" id="privacy-reject">{ru ? 'Отказаться' : 'Decline'}</button>
+        </div>
+      </aside>
     </footer>
   )
 }

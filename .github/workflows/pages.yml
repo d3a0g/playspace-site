@@ -38,6 +38,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+        env:
+          VITE_ANALYTICS_ORIGIN: ${{ vars.VITE_ANALYTICS_ORIGIN }}
       - run: npm run check
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:

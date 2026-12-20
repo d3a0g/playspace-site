@@ -41,7 +41,12 @@ function PackageButton({
 }) {
   const Icon = zip ? FileArchive : ArrowDownToLine
   return (
-    <a className={primary ? 'btn primary' : 'btn'} href={file.url}>
+    <a
+      className={primary ? 'btn primary' : 'btn'}
+      href={file.url}
+      data-download={zip ? 'zip' : 'setup'}
+      referrerPolicy="no-referrer"
+    >
       <Icon size={20} aria-hidden="true" />
       {lang === 'ru' ? 'Скачать' : 'Download'} {zip ? 'ZIP' : 'Setup'}
       {file.size > 0 && <span className="ps-sub-size">{sizeText(lang, file.size)}</span>}
@@ -118,7 +123,7 @@ export function Download({ lang }: Props) {
             {setup?.url && <PackageButton lang={lang} file={setup} primary />}
             {zip?.url && <PackageButton lang={lang} file={zip} zip primary={!setup?.url} />}
             {!setup?.url && !zip?.url && (
-              <a className="btn primary" href={fallback}>
+              <a className="btn primary" href={fallback} data-download="page" referrerPolicy="no-referrer">
                 {ru ? 'Последний выпуск на GitHub' : 'Latest release on GitHub'}{' '}
                 <ArrowUpRight size={19} aria-hidden="true" />
               </a>
@@ -201,7 +206,7 @@ export function Updates({ lang }: Props) {
         <div className="wrap">
           <div className="eyebrow">PlaySpace · Windows x64</div>
           <h1>{ru ? 'История версий' : 'Release history'}</h1>
-          <a className="btn primary" href={pathFor(lang, 'download')}>
+          <a className="btn primary" href={pathFor(lang, 'download')} data-download="page">
             <ArrowDownToLine size={19} aria-hidden="true" />
             {ru ? 'Скачать PlaySpace' : 'Download PlaySpace'} {latest?.version}
           </a>
@@ -243,6 +248,8 @@ export function Updates({ lang }: Props) {
                   <a
                     className="btn"
                     href={release.setup.url}
+                    data-download="setup"
+                    referrerPolicy="no-referrer"
                     aria-label={(ru ? 'Скачать Setup ' : 'Download Setup ') + release.version}
                   >
                     <ArrowDownToLine size={16} aria-hidden="true" />
@@ -253,6 +260,8 @@ export function Updates({ lang }: Props) {
                   <a
                     className="btn"
                     href={release.zip.url}
+                    data-download="zip"
+                    referrerPolicy="no-referrer"
                     aria-label={(ru ? 'Скачать ZIP ' : 'Download ZIP ') + release.version}
                   >
                     <FileArchive size={16} aria-hidden="true" />

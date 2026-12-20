@@ -1,6 +1,8 @@
 import '@fontsource-variable/onest'
 import './styles.css'
 import './secondary.css'
+import './privacy.css'
+import { enableSiteAnalytics } from './analytics'
 
 const one = <T extends HTMLElement = HTMLElement>(q: string, root: ParentNode = document) =>
   root.querySelector<T>(q)!
@@ -22,6 +24,7 @@ for (const link of locales) {
     link.search = location.search
   })
 }
+let redirecting = false
 try {
   if (
     home &&
@@ -33,8 +36,10 @@ try {
       .getEntriesByType('navigation')
       .some((n) => (n as PerformanceNavigationTiming).type === 'navigate') &&
     localStorage.getItem('playspace-site:lang') === 'en'
-  )
+  ) {
     location.replace(locales[1].href)
+    redirecting = true
+  }
 } catch {}
 
 const header = one('header'),
@@ -212,3 +217,6 @@ if (home) {
     }
   }
 }
+
+// Keep all existing navigation, gallery and media controls independent of analytics.
+if (!redirecting) enableSiteAnalytics(import.meta.env.VITE_ANALYTICS_ORIGIN, import.meta.env.BASE_URL)

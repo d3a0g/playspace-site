@@ -1,0 +1,128 @@
+#privacy-open {
+  display: inline-flex;
+  width: fit-content;
+  gap: 7px;
+  align-items: center;
+  text-align: left;
+}
+#privacy-open:hover,
+#privacy-close:hover {
+  color: white;
+}
+#site-privacy {
+  position: fixed;
+  z-index: 45;
+  inset: auto max(18px, 2vw) max(18px, env(safe-area-inset-bottom)) auto;
+  width: min(394px, calc(100% - 36px));
+  max-height: calc(100dvh - var(--header) - 36px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 18px 22px 22px;
+  border-radius: 20px;
+  background: #131321;
+  color: var(--text);
+  border: 1px solid #aea4fe3d;
+  box-shadow: 0 14px 54px #05041077;
+}
+.privacy-heading {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.privacy-heading > svg,
+#site-privacy summary {
+  color: var(--accent);
+}
+.privacy-heading h2 {
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+#privacy-close {
+  margin-left: auto;
+  margin-right: -6px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--muted);
+}
+#privacy-close:hover {
+  background: #ffffff10;
+}
+#site-privacy p,
+#site-privacy summary {
+  font-size: 14px;
+  line-height: 1.5;
+}
+#site-privacy summary {
+  gap: 8px;
+  min-height: 42px;
+  padding-block: 9px;
+  letter-spacing: 0;
+}
+#site-privacy summary svg {
+  margin-left: 0;
+}
+#site-privacy details {
+  border: 0;
+  margin-bottom: 6px;
+}
+#site-privacy details p {
+  margin-bottom: 12px;
+}
+.privacy-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.privacy-choices .btn {
+  padding-inline: 8px;
+  min-height: 44px;
+}
+.privacy-choices [aria-pressed='true'] {
+  border-color: var(--accent);
+  background: #8b5cf629;
+}
+@media (min-width: 1024px) {
+  #site-privacy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 236px;
+    column-gap: 22px;
+    width: min(748px, 64vw);
+    left: max(18px, 2vw);
+    right: auto;
+    padding: 14px 22px 8px;
+  }
+  .privacy-heading {
+    grid-column: span 2;
+    margin-bottom: 5px;
+  }
+  #privacy-close {
+    margin-block: -6px;
+  }
+  #site-privacy details {
+    grid-column: 1;
+    margin: 0;
+  }
+  .privacy-choices {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    align-self: start;
+  }
+}
+@media (max-width: 600px) {
+  #site-privacy {
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: calc(100% - 24px);
+    padding: 12px 16px 16px;
+  }
+  .privacy-heading {
+    margin-bottom: 4px;
+  }
+  .privacy-choices .btn {
+    font-size: 14px;
+  }
+}

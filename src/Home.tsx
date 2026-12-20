@@ -124,7 +124,13 @@ function Hero({ lang }: Local) {
               : 'A free game launcher for Windows. Your game library, mods, performance monitoring and diagnostics in one app.'}
           </p>
           <div className="actions">
-            <a className="btn primary" href={release?.setup?.url || fallback} data-setup="">
+            <a
+              className="btn primary"
+              href={release?.setup?.url || fallback}
+              data-setup=""
+              data-download={release?.setup?.url ? 'setup' : 'page'}
+              referrerPolicy="no-referrer"
+            >
               <Download size={21} />
               {ru ? 'Скачать бесплатно' : 'Download for free'}
             </a>
