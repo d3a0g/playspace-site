@@ -63,7 +63,9 @@ export function endpoint(origin: string | undefined, siteHost: string): string |
   try {
     const url = new URL(origin)
     const loopback = ['localhost', '127.0.0.1', '[::1]']
-    if (origin !== url.origin && origin !== url.origin + '/') return null
+    // URL drops the default port. Accept explicit HTTPS :443 without relaxing the origin-only check.
+    const origins = url.protocol === 'https:' && !url.port ? [url.origin, url.origin + ':443'] : [url.origin]
+    if (!origins.some((base) => origin === base || origin === base + '/')) return null
     if (url.protocol !== 'https:' &&
       !(url.protocol === 'http:' && loopback.includes(siteHost) && loopback.includes(url.hostname))) return null
     return url.origin + '/api/v1/web'

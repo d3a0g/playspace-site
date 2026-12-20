@@ -52,3 +52,13 @@ test('Collection is off by default, origin-only and plaintext is loopback-only',
   assert.equal(endpoint('http://127.0.0.1:8000', 'localhost'), 'http://127.0.0.1:8000/api/v1/web')
   assert.equal(endpoint('http://host', '127.0.0.1'), null)
 })
+
+test('A bare public IPv4 and explicit HTTPS 443 use the same canonical collector', () => {
+  const site = 'd3a0g.github.io'
+  const ip = 'https://203.0.113.42'
+  for (const variant of [ip, ip + '/', ip + ':443', ip + ':443/'])
+    assert.equal(endpoint(variant, site), ip + '/api/v1/web')
+  for (const invalid of ['http://203.0.113.42:443', 'https://name@203.0.113.42:443',
+    'https://203.0.113.042:443', ip + ':443/..', ip + ':443?token', ip + ':443#leak', ip + ':443/user'])
+    assert.equal(endpoint(invalid, site), null)
+})
