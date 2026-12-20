@@ -1,21 +1,17 @@
-// Static Pages build + browser with every request intercepted. No external traffic or production dist.
+// Edge stays offline in both modes. Only --public reads static files over HTTPS.
 import assert from 'node:assert/strict'
 import { mkdir, mkdtemp, readdir, readFile, realpath, rm } from 'node:fs/promises'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
-import { chromium } from 'playwright-core'
+import { chromium, request } from 'playwright-core'
 import { tsImport } from 'tsx/esm/api'
 import { build } from 'vite'
 import { checkSite } from './check.mjs'
 
 const root = process.cwd()
-const parent = resolve('test-results')
-await mkdir(parent, { recursive: true })
-assert.equal(await realpath(parent), parent)
-const scratch = await mkdtemp(join(parent, 'ipv4-'))
-const dist = join(scratch, 'dist')
 const site = new URL('https://d3a0g.github.io/playspace-site/')
-const configured = process.argv.includes('--configured')
+const deployed = process.argv.includes('--public')
+const configured = deployed || process.argv.includes('--configured')
 const value = configured ? process.env.VITE_ANALYTICS_ORIGIN : 'https://203.0.113.42:443'
 assert.match(value || '', /^https:\/\/\d{1,3}(?:\.\d{1,3}){3}(?::443)?\/?$/, 'Expected an HTTPS IPv4 origin')
 const collector = new URL(value).origin
@@ -24,8 +20,13 @@ const {latest} = JSON.parse(await readFile(join(root, 'src/releases.json'), 'utf
 if (process.env.PLAYSPACE_EXPECTED_VERSION)
   assert.equal(latest.version, process.env.PLAYSPACE_EXPECTED_VERSION)
 assert.ok(latest.setup?.sha256 && latest.zip?.sha256 && latest.checksums?.url)
-let browser
-try {
+const parent = resolve('test-results')
+let browser, scratch, staticPages
+async function localPages() {
+  await mkdir(parent, { recursive: true })
+  assert.equal(await realpath(parent), parent)
+  scratch = await mkdtemp(join(parent, 'ipv4-'))
+  const dist = join(scratch, 'dist')
   process.env.SITE_URL = site.href
   process.env.VITE_ANALYTICS_ORIGIN = value
   await build({ envFile: false, build: { outDir: dist }, logLevel: 'error' })
@@ -43,7 +44,29 @@ try {
   const result = checkSite(files, site.href)
   assert.deepEqual(result.errors, [])
   console.log('PASS isolated HTTPS IPv4 build,', result.pages, 'static pages and', result.urls, 'URLs checked offline')
+  return (route, path) => {
+    const file = path.slice(site.pathname.length) + (path.endsWith('/') ? 'index.html' : '')
+    assert.ok(files.has(file), 'Missing static file ' + file)
+    return route.fulfill({ path: join(dist, file) })
+  }
+}
 
+async function publicPages() {
+  // Use a separate GET-only client. Never forward browser cookies, query strings,
+  // referrers, POST bodies, installer requests or redirects to the network.
+  staticPages = await request.newContext({ maxRedirects: 0, timeout: 15000 })
+  const cache = new Map()
+  return async (route, path) => {
+    const href = site.origin + path
+    if (!cache.has(href)) cache.set(href, staticPages.get(href))
+    const response = await cache.get(href)
+    assert.equal(response.status(), 200, href + ' returned HTTP ' + response.status())
+    return route.fulfill({ response })
+  }
+}
+
+try {
+  const serve = await (deployed ? publicPages() : localPages())
   browser = await chromium.launch({
     channel: process.env.BROWSER_CHANNEL || 'msedge',
     args: ['--disable-background-networking', '--host-resolver-rules=MAP * ~NOTFOUND', '--mute-audio'],
@@ -54,15 +77,22 @@ try {
   await context.route('**/*', async route => {
     const req = route.request()
     const url = new URL(req.url())
-    if (url.origin === site.origin && url.pathname.startsWith(site.pathname)) {
-      const file = url.pathname.slice(site.pathname.length) + (url.pathname.endsWith('/') ? 'index.html' : '')
-      if (files.has(file)) return route.fulfill({ path: join(dist, file) })
+    if (req.method() === 'GET' && url.origin === site.origin && url.pathname.startsWith(site.pathname)) {
+      try { return await serve(route, url.pathname) }
+      catch (err) {
+        errors.push(err.message)
+        return route.abort()
+      }
     }
-    if (url.href === endpoint && req.method() === 'POST') {
-      calls.push({ headers: await req.allHeaders(), event: req.postDataJSON() })
-      return route.fulfill({ status: 204, headers: { 'Access-Control-Allow-Origin': site.origin } })
+    if (url.href === endpoint && ['OPTIONS', 'POST'].includes(req.method())) {
+      if (req.method() === 'POST') calls.push({ headers: await req.allHeaders(), event: req.postDataJSON() })
+      return route.fulfill({ status: 204, headers: {
+        'Access-Control-Allow-Origin': site.origin,
+        'Access-Control-Allow-Methods': 'POST',
+        'Access-Control-Allow-Headers': 'Content-Type',
+      } })
     }
-    if (url.origin === 'https://github.com' && /(?:Setup\.exe|win-x64\.zip)$/i.test(url.pathname)) {
+    if (req.method() === 'GET' && [latest.setup.url, latest.zip.url].includes(url.href)) {
       downloads.push(url.pathname)
       return route.fulfill({ status: 204 })
     }
@@ -70,6 +100,7 @@ try {
     return route.abort()
   })
   const page = await context.newPage()
+  page.setDefaultTimeout(15000)
   page.on('pageerror', err => errors.push(err.message))
   page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()) })
   const visit = async path => {
@@ -144,7 +175,10 @@ try {
   console.log('PASS canonical', endpoint, 'only after consent, no credentials or referrer, withdrawal and ZIP work')
 } finally {
   if (browser) await browser.close()
-  assert.equal(dirname(scratch), parent)
-  assert.equal(await realpath(scratch), scratch)
-  await rm(scratch, { recursive: true, force: true, maxRetries: 4 })
+  if (staticPages) await staticPages.dispose()
+  if (scratch) {
+    assert.equal(dirname(scratch), parent)
+    assert.equal(await realpath(scratch), scratch)
+    await rm(scratch, { recursive: true, force: true, maxRetries: 4 })
+  }
 }
