@@ -67,11 +67,11 @@ function Verification({ lang }: Props) {
           ? 'Перед запуском сравните SHA-256 скачанного файла с контрольной суммой для той же версии. Если они отличаются, удалите файл и скачайте его заново с GitHub.'
           : 'Before opening the file, compare its SHA-256 hash with the checksum for the same version. If they differ, delete the file and download it again from GitHub.'}
       </p>
-      {latest?.version === '2.4.0' && (
+      {latest?.setup && ['2.4.0', '2.4.1'].includes(latest.version) && (
         <p>
           {ru
-            ? 'Установщик 2.4.0 не подписан Windows Authenticode. При запуске Windows может показать предупреждение. При автоматическом обновлении PlaySpace отдельно проверяет подпись пакета.'
-            : 'The 2.4.0 installer has no Windows Authenticode signature. Windows may show a warning when you run it. PlaySpace checks a separate package signature during automatic updates.'}
+            ? `Установщик ${latest.version} не подписан Windows Authenticode. При запуске Windows может показать предупреждение. При автоматическом обновлении PlaySpace отдельно проверяет подпись пакета.`
+            : `The ${latest.version} installer has no Windows Authenticode signature. Windows may show a warning when you run it. PlaySpace checks a separate package signature during automatic updates.`}
         </p>
       )}
       <a className="textlink" href={latest?.checksums?.url || latest?.url || fallback}>

@@ -58,6 +58,10 @@ async function visit(mode = 'desktop') {
   p.setDefaultNavigationTimeout(30000)
   await context.route('**/*', (route) => {
     const url = route.request().url()
+    if (new URL(url).pathname === '/api/v1/web') {
+      log.unexpected.push({ page: p.url(), reason: 'unexpected analytics request blocked' })
+      return route.abort()
+    }
     if (/\.(?:exe|msi|zip)(?:$|[?#])/i.test(url)) {
       log.unexpected.push({ page: p.url(), reason: 'download attempt blocked', url })
       return route.abort()
@@ -109,6 +113,9 @@ async function loaded(p, url, language, reload = false) {
   assert.equal(await p.locator('h1').count(), 1)
   await p.locator('h1').waitFor({ state: 'visible' })
   await p.evaluate(() => document.fonts.ready)
+  // Exercise navigation without a consent prompt covering links, never opt into tracking.
+  const decline = p.locator('#privacy-reject')
+  if (await decline.isVisible()) await decline.click()
   return { status: resp.status(), title: await p.title(), h1: await p.locator('h1').innerText() }
 }
 async function layout(p, width) {
@@ -444,7 +451,7 @@ async function interactions(lang, mode) {
     for (const [name, fn] of [
       ['slides', () => slides(p)],
       ['features', () => sections(p, 'features', 7)],
-      ['faq', () => sections(p, 'faq', 10)],
+      ['faq', () => sections(p, 'faq', 11)],
       ['themes', () => themes(p)],
       ['gallery', () => gallery(p)],
       ['movie', () => movie(p, streams)],

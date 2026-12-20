@@ -159,12 +159,14 @@ export function Support({ lang }: Local) {
 
 export function Footer({ lang }: Local) {
   const ru = lang === 'ru'
+  const policy = docs + '2.4.1/PRIVACY_POLICY_' + lang.toUpperCase() + '.md'
   return (
     <footer>
       <div className="wrap bottom">
         <Brand lang={lang} />
         <a href={docs + 'README.md'}>{ru ? 'Документация' : 'Documentation'}</a>
         <a href={docs + 'legal/README.md'}>{ru ? 'Правовая информация' : 'Legal'}</a>
+        <a href={policy}>{ru ? 'Конфиденциальность' : 'Privacy'}</a>
         <a href={repo}>GitHub</a>
         <a href="https://t.me/LauncherPlaySpace">
           <Send size={16} />
@@ -205,6 +207,19 @@ export function Footer({ lang }: Local) {
             {ru
               ? 'Сайт хранит выбор в браузере, а категории перехода — во вкладке. Измените решение внизу страницы. Отказ не влияет на скачивание. У лаунчера отдельные настройки.'
               : 'Your browser saves this choice and keeps the categories in this tab. You can change your choice in the footer. Downloads always work. The launcher has separate settings.'}
+          </p>
+          <p>
+            {ru
+              ? 'Сводные счётчики хранятся до 24 месяцев. Отдельное посещение из них выделить нельзя.'
+              : 'We keep aggregate counts for up to 24 months. Individual visits cannot be singled out.'}
+          </p>
+          <p className="privacy-links">
+            <a href={policy} target="_blank" rel="noopener noreferrer">
+              {ru ? 'Политика конфиденциальности' : 'Privacy policy'} <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+            <a href="https://t.me/PlaySpaceSupport_bot" target="_blank" rel="noopener noreferrer">
+              {ru ? 'Задать вопрос' : 'Contact support'} <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
           </p>
         </details>
         <div className="privacy-choices">

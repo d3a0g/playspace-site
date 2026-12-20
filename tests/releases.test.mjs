@@ -27,6 +27,19 @@ function push(row, name, downloads) {
 const exe = 'LauncherPlaySpace-2.4.0-Setup.exe'
 const zip = 'LauncherPlaySpace-2.4.0-win-x64.zip'
 
+test('2.4.1 exposes official packages and localized update and consent notes', () => {
+  const row = release('2.4.1')
+  push(row, 'LauncherPlaySpace-2.4.1-Setup.exe', 0)
+  push(row, 'LauncherPlaySpace-2.4.1-win-x64.zip', 0)
+  push(row, 'SHA256SUMS.txt', 0)
+  const { latest } = snapshot([row], row)
+  assert.equal(latest.setup.url, base + '/download/v2.4.1/LauncherPlaySpace-2.4.1-Setup.exe')
+  assert.equal(latest.zip.url, base + '/download/v2.4.1/LauncherPlaySpace-2.4.1-win-x64.zip')
+  assert.equal(latest.checksums.url, base + '/download/v2.4.1/SHA256SUMS.txt')
+  assert.match(latest.summary.ru, /при запуске.*по желанию/)
+  assert.match(latest.summary.en, /on startup.*optional/)
+})
+
 test('counts only the exact Setup and portable ZIP names for a matching version', () => {
   const current = release()
   push(current, exe, 30)

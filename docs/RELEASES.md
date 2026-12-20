@@ -40,7 +40,7 @@ npm run build
 На странице выпуска скачайте `SHA256SUMS.txt` и нужный пакет. В папке загрузки выполните команду, подставив текущее имя файла.
 
 ```powershell
-Get-FileHash -LiteralPath '.\LauncherPlaySpace-2.4.0-Setup.exe' -Algorithm SHA256
+Get-FileHash -LiteralPath '.\LauncherPlaySpace-2.4.1-Setup.exe' -Algorithm SHA256
 ```
 
 Сравните полученное значение со строкой для этого пакета. При несовпадении не запускайте файл. Скачайте его повторно с официальной страницы или [обратитесь в поддержку](https://t.me/PlaySpaceSupport_bot). Контрольная сумма подтверждает совпадение байтов с выбранным файлом выпуска. Статус Windows Authenticode и проверка подписи обновления внутри PlaySpace определяются отдельно.

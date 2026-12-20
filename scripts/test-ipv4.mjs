@@ -15,12 +15,19 @@ assert.equal(await realpath(parent), parent)
 const scratch = await mkdtemp(join(parent, 'ipv4-'))
 const dist = join(scratch, 'dist')
 const site = new URL('https://d3a0g.github.io/playspace-site/')
-const collector = 'https://203.0.113.42'
+const configured = process.argv.includes('--configured')
+const value = configured ? process.env.VITE_ANALYTICS_ORIGIN : 'https://203.0.113.42:443'
+assert.match(value || '', /^https:\/\/\d{1,3}(?:\.\d{1,3}){3}(?::443)?\/?$/, 'Expected an HTTPS IPv4 origin')
+const collector = new URL(value).origin
 const endpoint = collector + '/api/v1/web'
+const {latest} = JSON.parse(await readFile(join(root, 'src/releases.json'), 'utf8'))
+if (process.env.PLAYSPACE_EXPECTED_VERSION)
+  assert.equal(latest.version, process.env.PLAYSPACE_EXPECTED_VERSION)
+assert.ok(latest.setup?.sha256 && latest.zip?.sha256 && latest.checksums?.url)
 let browser
 try {
   process.env.SITE_URL = site.href
-  process.env.VITE_ANALYTICS_ORIGIN = collector + ':443'
+  process.env.VITE_ANALYTICS_ORIGIN = value
   await build({ envFile: false, build: { outDir: dist }, logLevel: 'error' })
   process.chdir(scratch)
   try { await tsImport('./render.tsx', import.meta.url) }
@@ -79,8 +86,33 @@ try {
     assert.ok(predicate(), JSON.stringify(errors))
   }
   for (const prefix of ['', 'en/']) {
-    for (const path of ['', 'download/', 'updates/']) await visit(prefix + path)
+    const policy = 'https://github.com/d3a0g/LauncherPlaySpace/blob/main/docs/2.4.1/PRIVACY_POLICY_' +
+      (prefix ? 'EN' : 'RU') + '.md'
+    for (const path of ['', 'download/', 'updates/']) {
+      await visit(prefix + path)
+      assert.equal(await page.locator('.bottom a[href="' + policy + '"]').count(), 1)
+      assert.equal(await page.locator('#site-privacy a[href="' + policy + '"]').count(), 1)
+      assert.equal(await page.locator('#site-privacy a[href="https://t.me/PlaySpaceSupport_bot"]').count(), 1)
+      if (!path) {
+        assert.equal(await page.locator('.intro [data-download="setup"]').getAttribute('href'), latest.setup.url)
+        const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())
+        assert.equal(schema.softwareVersion, latest.version)
+        assert.equal(schema.downloadUrl, latest.setup.url)
+        continue
+      }
+      const zone = path === 'download/' ? page.locator('.ps-sub-actions') : page.locator('[id="v' + latest.version + '"]')
+      for (const type of ['setup', 'zip'])
+        assert.equal(await zone.locator('[data-download="' + type + '"]').getAttribute('href'), latest[type].url)
+      if (path === 'download/') {
+        assert.equal(await page.locator('a[href="' + latest.checksums.url + '"]').count(), 1)
+        const hashes = await page.locator('.ps-sub-hash samp').allTextContents()
+        assert.deepEqual(hashes, [latest.setup.sha256, latest.zip.sha256].map(hash => 'SHA-256 · ' + hash))
+      } else {
+        assert.equal(await zone.locator('p').textContent(), latest.summary[prefix ? 'en' : 'ru'])
+      }
+    }
   }
+  console.log('PASS localized policy, support, latest release', latest.version, 'Setup, ZIP and published SHA-256 values')
   await visit('?utm_source=telegram&utm_campaign=site_launch&utm_content=PRIVATE')
   await page.locator('#privacy-reject').click()
   const setup = page.locator('.intro [data-download="setup"]')
@@ -105,6 +137,7 @@ try {
   await visit('en/download/')
   await page.locator('.ps-sub-actions [data-download="zip"]').click()
   await until(() => downloads.length === 3)
+  assert.deepEqual(downloads, [latest.setup.url, latest.setup.url, latest.zip.url].map(url => new URL(url).pathname))
   await wait(150)
   assert.equal(calls.length, 3)
   assert.deepEqual(errors, [])

@@ -67,7 +67,11 @@ export const product = {
       },
       {
         q: 'Как обновить PlaySpace?',
-        a: 'Завершите игровые сессии. В настройках найдите «Обновления PlaySpace», нажмите «Проверить обновления» и подтвердите установку. Для ручного обновления закройте лаунчер и запустите новый установщик поверх текущей версии.',
+        a: 'Начиная с 2.4.1, при запуске PlaySpace сообщает о доступной новой версии. Если вы используете 2.4.0 или уведомления нет, откройте «Настройки» → «Общие» → «Обновления» и нажмите «Проверить обновления». Перед установкой завершите игровые сессии. Вручную можно закрыть лаунчер и запустить новый установщик поверх текущей версии.',
+      },
+      {
+        q: 'Можно ли пользоваться PlaySpace без статистики?',
+        a: 'Да. Сайт и лаунчер запрашивают согласие отдельно. На сайте откройте «Статистика сайта» внизу страницы и выберите «Отказаться». В лаунчере откройте «Настройки» → «Конфиденциальность» → «Аналитика и диагностика». Там же можно удалить отправленные данные. Сделайте это до сброса ID установки.',
       },
       {
         q: 'Где хранятся мои данные?',
@@ -155,7 +159,11 @@ export const product = {
       },
       {
         q: 'How do I update PlaySpace?',
-        a: 'End your gaming sessions first. In Settings, find PlaySpace updates, select Check for updates and confirm the installation. To update manually, close the launcher and run the latest installer over your current version.',
+        a: 'Starting with 2.4.1, PlaySpace lets you know at startup when a new version is available. If you use 2.4.0 or see no notice, open Settings → General → Updates and select Check for updates. End your gaming sessions before installing. To update manually, close the launcher and run the latest installer over your current version.',
+      },
+      {
+        q: 'Can I use PlaySpace without sharing statistics?',
+        a: 'Yes. The website and launcher ask separately. On the site, open Site analytics in the footer and select Decline. In the launcher, open Settings → Privacy → Analytics and diagnostics. You can also delete uploaded data there. Do this before resetting your installation ID.',
       },
       {
         q: 'Where is my data stored?',

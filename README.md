@@ -41,10 +41,11 @@ npm run check
 
 ## Архитектура и эксплуатация
 
-React и TypeScript формируют HTML на этапе сборки. Vite собирает локальный CSS, шрифт и небольшой модуль для интерактивных элементов. Готовые страницы открываются по прямым адресам без сервера приложения. Переключатель языка сохраняет предпочтение в `localStorage`. MP4 загружается по нажатию. Сайт не принимает платежи. По умолчанию статистика отключена. В сборке с адресом PlaySpace Analytics отправка начинается только после явного согласия посетителя.
+React и TypeScript формируют HTML на этапе сборки. Vite собирает локальный CSS, шрифт и небольшой модуль для интерактивных элементов. Готовые страницы открываются по прямым адресам без сервера приложения. Переключатель языка сохраняет предпочтение в `localStorage`. MP4 загружается по нажатию. Сайт не принимает платежи. По умолчанию статистика отключена. В сборке с адресом PlaySpace Analytics отправка начинается только после явного согласия посетителя. Изменить решение можно внизу любой страницы в разделе «Статистика сайта». У лаунчера отдельные настройки.
 
 - [Бесплатное размещение, ограничения Pages и переход на свой домен](docs/HOSTING.md)
 - [Добровольная статистика сайта, правила подсчёта и локальная проверка RU/EN](docs/ANALYTICS.md)
+- [Конфиденциальность](https://github.com/d3a0g/LauncherPlaySpace/blob/main/docs/2.4.1/PRIVACY_POLICY_RU.md) · [Privacy policy](https://github.com/d3a0g/LauncherPlaySpace/blob/main/docs/2.4.1/PRIVACY_POLICY_EN.md)
 - [UTM-ссылки, Google Search Console и Яндекс Вебмастер](docs/PROMOTION.md)
 - [Исходный логотип](https://github.com/d3a0g/LauncherPlaySpace/blob/main/PlaySpaceNext/public/playspace.png), [сезонные фоны клиента](https://github.com/d3a0g/LauncherPlaySpace/tree/main/PlaySpaceNext/public/atmosphere) и [лицензии](public/NOTICES.txt). Космический фон первого экрана создан для сайта с помощью генератора изображений. Интерфейс показан на снимках настоящего приложения с демонстрационной библиотекой.
 - [Сообщество](https://t.me/LauncherPlaySpace) · [Техническая поддержка](https://t.me/PlaySpaceSupport_bot) · [Поддержать проект через Robokassa](https://github.com/d3a0g/LauncherPlaySpace/blob/main/docs/support/README.md)

@@ -72,6 +72,20 @@
 #site-privacy details p {
   margin-bottom: 12px;
 }
+.privacy-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.privacy-links a {
+  color: var(--accent);
+}
+.privacy-links a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+.privacy-links svg {
+  vertical-align: middle;
+}
 .privacy-choices {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

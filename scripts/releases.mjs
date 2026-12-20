@@ -9,6 +9,10 @@ const stableTag = /^v\d+\.\d+\.\d+$/
 
 // Editorial summaries of the public releases. Never send raw GitHub Markdown to the browser.
 const summaries = {
+  '2.4.1': {
+    ru: 'PlaySpace сообщает о новых версиях при запуске. Статистику использования и отчёты об ошибках можно включить по желанию. В настройках конфиденциальности доступны состав данных, отзыв согласия и удаление отправленных событий.',
+    en: 'PlaySpace announces new versions on startup. Usage statistics and error reports are optional. In Privacy, review what you share, withdraw consent or delete uploaded events.',
+  },
   '2.4.0': {
     ru: 'Performance записывает показатели ПК и сравнивает игровые сессии. Doctor помогает найти причины проблем с запуском. Появились сезонные темы и обновления оформления через Live Design.',
     en: 'Performance records hardware metrics and compares game sessions. Doctor helps diagnose launch issues. Seasonal themes and Live Design updates bring new looks to the launcher.',
