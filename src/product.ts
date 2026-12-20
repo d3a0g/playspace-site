@@ -67,7 +67,7 @@ export const product = {
       },
       {
         q: 'Как обновить PlaySpace?',
-        a: 'Начиная с 2.4.1, при запуске PlaySpace сообщает о доступной новой версии. Если вы используете 2.4.0 или уведомления нет, откройте «Настройки» → «Общие» → «Обновления» и нажмите «Проверить обновления». Перед установкой завершите игровые сессии. Вручную можно закрыть лаунчер и запустить новый установщик поверх текущей версии.',
+        a: 'В онлайн-режиме PlaySpace 2.4.1 и новее сообщает о доступном обновлении при запуске. В версии 2.4.0 или при отсутствии уведомления откройте «Настройки» → «Общие» → «Обновления» и нажмите «Проверить обновления». Перед установкой завершите игровые сессии. Для обновления вручную закройте лаунчер и запустите новый установщик поверх текущей версии.',
       },
       {
         q: 'Можно ли пользоваться PlaySpace без статистики?',
@@ -159,7 +159,7 @@ export const product = {
       },
       {
         q: 'How do I update PlaySpace?',
-        a: 'Starting with 2.4.1, PlaySpace lets you know at startup when a new version is available. If you use 2.4.0 or see no notice, open Settings → General → Updates and select Check for updates. End your gaming sessions before installing. To update manually, close the launcher and run the latest installer over your current version.',
+        a: 'In online mode, PlaySpace 2.4.1 and later let you know at startup when a new version is available. If you use 2.4.0 or see no notice, open Settings → General → Updates and select Check for updates. End your gaming sessions before installing. To update manually, close the launcher and run the latest installer over your current version.',
       },
       {
         q: 'Can I use PlaySpace without sharing statistics?',
