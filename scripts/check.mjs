@@ -3,7 +3,7 @@ import { join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const defaultSite = 'https://d3a0g.github.io/playspace-site/'
-const routes = ['', 'download/', 'updates/']
+const routes = ['', 'download/', 'updates/', 'community-plus/', 'community-plus/offer/', 'community-plus/privacy/', 'community-plus/terms/', 'community-plus/archive/', 'community-plus/archive/community-plus-npd-v1/', 'community-plus/history/']
 const languages = { ru: '', en: 'en/' }
 const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }
 

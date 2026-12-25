@@ -1,0 +1,14 @@
+{
+  "version": "community-plus-npd-v1",
+  "effective": "2026-12-25",
+  "approved": true,
+  "salesOpen": false,
+  "provider": {
+    "name": "Шкуратов Вячеслав Александрович",
+    "inn": "461702980457",
+    "location": "Россия, Курск",
+    "email": "ytik4eb2021@yandex.ru",
+    "phone": "+79997458996"
+  },
+  "prices": [99, 249, 449, 799]
+}

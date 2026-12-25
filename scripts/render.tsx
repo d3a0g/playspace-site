@@ -4,6 +4,9 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { Header, Footer, FAQ, Support } from '../src/Shell'
 import { Home } from '../src/Home'
 import { Download, Updates } from '../src/Secondary'
+import { CommunityPlus } from '../src/CommunityPlus'
+import { PlusLegal } from '../src/PlusLegal'
+import { release, version } from '../src/legal'
 import {
   site,
   festive,
@@ -53,6 +56,12 @@ function Document({ lang, page }: { lang: Lang; page: Page }) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{title}</title>
         <meta name="description" content={description} />
+        {page.startsWith('community-plus') && <>
+          <meta name="playspace-terms-version" content={version} />
+          <meta name="playspace-terms-status" content="approved" />
+          <meta name="playspace-terms-effective" content={release.effective} />
+          <meta name="playspace-sales" content="closed" />
+        </>}
         <meta name="theme-color" content="#090910" />
         <meta name="referrer" content="strict-origin-when-cross-origin" />
         {appIcon}
@@ -93,11 +102,15 @@ function Document({ lang, page }: { lang: Lang; page: Page }) {
             <Home lang={lang} />
           ) : page === 'download' ? (
             <Download lang={lang} />
-          ) : (
+          ) : page === 'updates' ? (
             <Updates lang={lang} />
+          ) : page === 'community-plus' ? (
+            <CommunityPlus lang={lang} />
+          ) : (
+            <PlusLegal lang={lang} page={page} />
           )}
-          {page !== 'updates' && <FAQ lang={lang} />}
-          <Support lang={lang} />
+          {(page === 'home' || page === 'download') && <FAQ lang={lang} />}
+          {!page.startsWith('community-plus/') && <Support lang={lang} />}
         </main>
         <Footer lang={lang} />
       </body>

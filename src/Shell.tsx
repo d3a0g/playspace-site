@@ -32,6 +32,7 @@ export function Header({ lang, page }: Local & { page: Page }) {
     ['features', ru ? 'Возможности' : 'Features'],
     ['gallery', ru ? 'Галерея' : 'Gallery'],
     ['updates', ru ? 'Обновления' : 'Updates'],
+    ['community-plus', 'Community Plus'],
     ['roadmap', 'Roadmap'],
     ['support', ru ? 'Поддержка' : 'Support'],
   ]
@@ -47,7 +48,7 @@ export function Header({ lang, page }: Local & { page: Page }) {
             {items.map(([id, text]) => (
               <a
                 key={id}
-                href={id === 'updates' ? pathFor(lang, 'updates') : home + '#' + id}
+                href={id === 'updates' || id === 'community-plus' ? pathFor(lang, id) : pathFor(lang) + '#' + id}
                 data-section={id}
                 aria-current={page === id ? 'page' : undefined}
               >
@@ -168,7 +169,9 @@ export function Footer({ lang }: Local) {
       <div className="wrap bottom">
         <Brand lang={lang} />
         <a href={docs + 'README.md'}>{ru ? 'Документация' : 'Documentation'}</a>
-        <a href={docs + 'legal/README.md'}>{ru ? 'Правовая информация' : 'Legal'}</a>
+        <a href={docs + 'legal/README.md'}>{ru ? 'Добровольная поддержка' : 'Voluntary support'}</a>
+        <a href={pathFor(lang, 'community-plus/offer')}>{ru ? 'Оферта Plus' : 'Plus offer'}</a>
+        <a href={pathFor(lang, 'community-plus/privacy')}>{ru ? 'Данные Plus' : 'Plus privacy'}</a>
         <a href={policy}>{ru ? 'Конфиденциальность' : 'Privacy'}</a>
         <a href={repo}>GitHub</a>
         <a href="https://t.me/LauncherPlaySpace">

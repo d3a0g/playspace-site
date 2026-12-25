@@ -14,7 +14,7 @@ type Props = { lang: Lang }
 
 const { latest, releases } = feed
 
-function Orbit() {
+export function Orbit() {
   return (
     <picture className="ps-sub-orbit">
       {festive && <source srcSet={base + 'sky/winter.webp'} />}

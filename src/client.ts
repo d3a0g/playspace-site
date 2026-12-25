@@ -1,6 +1,7 @@
 import '@fontsource-variable/onest'
 import './styles.css'
 import './secondary.css'
+import './community-plus.css'
 import './privacy.css'
 import './first-snow.css'
 import './garland.css'

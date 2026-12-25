@@ -14,7 +14,7 @@ function fixture(base = project) {
     ['404.html', '<meta name="robots" content="noindex"><a href="' + base + '">Home</a>'],
   ])
   const entries = []
-  for (const route of ['', 'download/', 'updates/']) {
+  for (const route of ['', 'download/', 'updates/', 'community-plus/', 'community-plus/offer/', 'community-plus/privacy/', 'community-plus/terms/', 'community-plus/archive/', 'community-plus/archive/community-plus-npd-v1/', 'community-plus/history/']) {
     for (const lang of ['ru', 'en']) {
       const prefix = lang === 'ru' ? '' : 'en/'
       const url = base + prefix + route
@@ -53,7 +53,7 @@ test('supports the GitHub project prefix, a custom domain and relative paths', (
     files.set('en/download/index.html', files.get('en/download/index.html') + '<a href="../../updates/#page">News</a>')
     const result = checkSite(files, base.slice(0, -1))
     assert.deepEqual(result.errors, [])
-    assert.equal(result.pages, 7)
+    assert.equal(result.pages, 21)
   }
 })
 
