@@ -5,6 +5,12 @@ if (site.protocol !== 'https:' || site.search || site.hash || site.username || s
   throw new Error('SITE_URL must be an HTTPS address without query, credentials or hash')
 }
 export const base = site.pathname
+// The daily Pages build changes the decorations without a client-side theme flash.
+export function isNewYear(date: Date) {
+  return date.getUTCMonth() === 11 || (date.getUTCMonth() === 0 && date.getUTCDate() <= 14)
+}
+export const festive = isNewYear(new Date())
+export const wallpaperUrl = 'https://steamcommunity.com/sharedfiles/filedetails/?id=3859068842'
 export const languages = ['ru', 'en'] as const
 export const pages = ['home', 'download', 'updates'] as const
 export type Lang = (typeof languages)[number]

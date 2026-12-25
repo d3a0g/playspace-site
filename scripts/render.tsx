@@ -6,6 +6,7 @@ import { Home } from '../src/Home'
 import { Download, Updates } from '../src/Secondary'
 import {
   site,
+  festive,
   base,
   pathFor,
   absolute,
@@ -85,7 +86,7 @@ function Document({ lang, page }: { lang: Lang; page: Page }) {
         {styles}
         <script type="module" src={base + bundle.file} />
       </head>
-      <body data-page={page}>
+      <body data-page={page} className={festive ? 'festive' : undefined}>
         <Header lang={lang} page={page} />
         <main id="main">
           {page === 'home' ? (

@@ -23,7 +23,7 @@ import {
   Wrench,
   X,
 } from 'lucide-react'
-import { base, docs, fallback, pathFor, sizeText, type Lang } from './site'
+import { base, docs, fallback, pathFor, sizeText, festive, wallpaperUrl, type Lang } from './site'
 import feed from './feed'
 import { product } from './product'
 
@@ -60,7 +60,9 @@ const gallery = [
   'new-year',
   'bigscreen',
 ] as const
-const slides = ['library', 'game', 'performance', 'bigscreen'] as const
+const slides: Scene[] = ['library', 'game', 'performance', 'bigscreen']
+if (festive) slides.unshift('new-year')
+const activeTheme = festive ? 'new-year' : 'winter'
 
 function Frame({
   lang,
@@ -110,11 +112,18 @@ function Hero({ lang }: Local) {
   return (
     <section id="home" className="hero">
       <picture className="orbit">
+        {festive && <source srcSet={base + 'sky/new-year.webp'} />}
         <source media="(max-width:760px)" srcSet={base + 'sky/orbit-960.webp'} />
         <img width="1904" height="826" alt="" src={base + 'sky/orbit-1904.webp'} fetchPriority="high" />
       </picture>
+      {festive && <canvas className="snowfall" aria-hidden="true" />}
       <div className="wrap composition">
         <div className="intro">
+          <a className="wallpaper-link" href="#wallpaper">
+            <Snowflake size={18} aria-hidden="true" />
+            {ru ? 'Наши обои для Wallpaper Engine' : 'Our wallpaper for Wallpaper Engine'}
+            <ChevronRight size={17} aria-hidden="true" />
+          </a>
           <h1>
             {ru ? 'Твои игры.' : 'Your games.'} <span>{ru ? 'Твоё пространство.' : 'Your space.'}</span>
           </h1>
@@ -167,7 +176,7 @@ function Hero({ lang }: Local) {
           <div className="perspective">
             <Frame
               lang={lang}
-              id="library"
+              id={slides[0]}
               sizes="(max-width: 930px) 94vw, (min-width: 1680px) 950px, 56vw"
               priority
             />
@@ -187,6 +196,73 @@ function Hero({ lang }: Local) {
             </div>
           </div>
         </div>
+      </div>
+      {festive && (
+        <button
+          type="button"
+          hidden
+          data-snow=""
+          aria-pressed="false"
+          aria-label={ru ? 'Снегопад' : 'Snowfall'}
+          title={ru ? 'Включить или выключить снег' : 'Toggle snowfall'}
+        >
+          <Snowflake size={19} aria-hidden="true" />
+        </button>
+      )}
+    </section>
+  )
+}
+
+function Wallpaper({ lang }: Local) {
+  const ru = lang === 'ru'
+  const title = ru ? 'Первый снег' : 'First Snow'
+  const preview = ru ? 'Посмотреть обои в движении' : 'See the wallpaper in motion'
+  const media = base + 'first-snow/preview'
+  return (
+    <section id="wallpaper" aria-labelledby="wallpaper-title">
+      <div className="wrap section wallpaper-layout">
+        <div className="wallpaper-copy">
+          <div className="eyebrow">
+            <Snowflake size={18} aria-hidden="true" /> Wallpaper Engine
+          </div>
+          <h2 id="wallpaper-title">{title}</h2>
+          <p>
+            {ru
+              ? 'Мы выпустили живые обои PlaySpace. Включи любимый трек, и огни на ёлке замерцают в такт музыке. Под часами появятся название песни и обложка.'
+              : 'Meet our live PlaySpace wallpaper. Play a favorite song and watch the tree lights pulse to the beat. The track title and cover art appear below the clock.'}
+          </p>
+          <a className="btn primary" href={wallpaperUrl} target="_blank" rel="noopener noreferrer">
+            {ru ? 'Открыть в Steam' : 'Open in Steam'} <ArrowUpRight size={19} aria-hidden="true" />
+          </a>
+          <p className="wallpaper-note">
+            {ru
+              ? 'Нужен Wallpaper Engine. На странице обоев нажми «Подписаться».'
+              : 'Requires Wallpaper Engine. Select Subscribe on the Steam Workshop page.'}
+          </p>
+        </div>
+        <a
+          className="wallpaper-preview reveal"
+          href={media + '.mp4'}
+          data-wallpaper-preview=""
+          data-poster={media + '-1600.webp'}
+          data-video-title={'PlaySpace — ' + title}
+          aria-haspopup="dialog"
+          aria-label={preview + (ru ? ' · 10 секунд' : ' · 10 seconds')}
+        >
+          <img
+            src={media + '-800.webp'}
+            srcSet={media + '-800.webp 800w, ' + media + '-1600.webp 1600w'}
+            sizes="(max-width: 930px) 90vw, (min-width: 1680px) 890px, 51vw"
+            width={1600}
+            height={900}
+            loading="lazy"
+            alt={ru ? 'Санта над заснеженной деревней и ёлкой PlaySpace' : 'Santa over a snowy village and the PlaySpace tree'}
+          />
+          <span>
+            <Play size={16} fill="currentColor" aria-hidden="true" />
+            {ru ? 'Смотреть' : 'Watch'} <time dateTime="PT10S">0:10</time>
+          </span>
+        </a>
       </div>
     </section>
   )
@@ -256,10 +332,10 @@ function Themes({ lang }: Local) {
   const icons = [Moon, Flower2, Sun, Leaf, Snowflake, TreePine]
   const ru = lang === 'ru'
   return (
-    <section id="themes" data-active="winter">
+    <section id="themes" data-active={activeTheme}>
       <img
         className="landscape"
-        src={base + 'sky/winter.webp'}
+        src={base + 'sky/' + activeTheme + '.webp'}
         alt=""
         loading="lazy"
         width="1920"
@@ -290,7 +366,7 @@ function Themes({ lang }: Local) {
                 data-image={shot(id, lang)}
                 data-caption={alt(id, lang)}
                 data-sky={base + 'sky/' + sky + '.webp'}
-                aria-pressed={id === 'winter'}
+                aria-pressed={id === activeTheme}
               >
                 <Icon size={17} />
                 {id === 'library' ? (ru ? 'Стандартная' : 'Default') : name(id, lang)}
@@ -299,7 +375,7 @@ function Themes({ lang }: Local) {
           })}
         </div>
         <div className="theme-stage reveal">
-          <Frame lang={lang} id="winter" sizes="(min-width: 1120px) 960px, 93vw" />
+          <Frame lang={lang} id={activeTheme} sizes="(min-width: 1120px) 960px, 93vw" />
         </div>
       </div>
     </section>
@@ -412,6 +488,7 @@ export function Home({ lang }: Local) {
   return (
     <>
       <Hero lang={lang} />
+      <Wallpaper lang={lang} />
       <Features lang={lang} />
       <Themes lang={lang} />
       <Gallery lang={lang} />

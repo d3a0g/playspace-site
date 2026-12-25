@@ -2,6 +2,10 @@ import '@fontsource-variable/onest'
 import './styles.css'
 import './secondary.css'
 import './privacy.css'
+import './first-snow.css'
+import './garland.css'
+import { setupGarland } from './cord'
+import { setupSnow } from './snow'
 import { enableSiteAnalytics } from './analytics'
 
 const one = <T extends HTMLElement = HTMLElement>(q: string, root: ParentNode = document) =>
@@ -12,6 +16,7 @@ const all = <T extends HTMLElement = HTMLElement>(q: string, root: ParentNode = 
 const motion = matchMedia('(prefers-reduced-motion: no-preference)')
 const lang = document.documentElement.lang
 const home = document.body.dataset.page === 'home'
+setupGarland()
 
 // Explicit language routes remain shareable. A new visit to the root remembers a previous selection.
 const locales = all<HTMLAnchorElement>('.locale a')
@@ -72,6 +77,7 @@ if (home) {
     return target ? [{ target, link }] : []
   })
   const hero = one('.hero')
+  setupSnow(hero, motion)
   let ticking = false
   function position() {
     const current =
@@ -82,7 +88,7 @@ if (home) {
       if (entry === current) entry.link.setAttribute('aria-current', 'location')
       else entry.link.removeAttribute('aria-current')
     }
-    if (scrollY <= hero.offsetHeight)
+    if (!document.body.classList.contains('festive') && scrollY <= hero.offsetHeight)
       hero.style.setProperty('--shift', motion.matches ? scrollY * 0.12 + 'px' : '0px')
     ticking = false
   }
@@ -194,20 +200,26 @@ if (home) {
 
   const cinema = one<HTMLDialogElement>('#cinema')
   const video = one<HTMLVideoElement>('video', cinema)
-  const trigger = one<HTMLAnchorElement>('[data-trailer]')
-  trigger.onclick = (e) => {
-    if (e.ctrlKey || e.metaKey || e.shiftKey || !cinema.showModal) return
-    e.preventDefault()
-    cinema.showModal()
-    video.poster = video.dataset.poster!
-    video.src = trigger.href
-    video.play().catch(() => {
-      /* Native controls allow manual playback. */
-    })
+  const trailerTitle = cinema.getAttribute('aria-label')!
+  const videoTitle = video.getAttribute('aria-label')!
+  for (const trigger of all<HTMLAnchorElement>('[data-trailer], [data-wallpaper-preview]')) {
+    trigger.onclick = (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !cinema.showModal) return
+      e.preventDefault()
+      cinema.setAttribute('aria-label', trigger.dataset.videoTitle || trailerTitle)
+      video.setAttribute('aria-label', trigger.dataset.videoTitle || videoTitle)
+      video.poster = trigger.dataset.poster || video.dataset.poster!
+      video.src = trigger.href
+      cinema.showModal()
+      video.play().catch(() => {
+        /* Native controls allow manual playback. */
+      })
+    }
   }
   cinema.onclose = () => {
     video.pause()
     video.removeAttribute('src')
+    video.removeAttribute('poster')
     video.load()
   }
   for (const dialog of [viewer, cinema]) {

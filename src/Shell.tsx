@@ -9,7 +9,8 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react'
-import { base, pathFor, docs, repo, type Lang, type Page } from './site'
+import { base, pathFor, docs, repo, festive, type Lang, type Page } from './site'
+import { Garland } from './Garland'
 import { product } from './product'
 
 type Local = { lang: Lang }
@@ -27,6 +28,7 @@ export function Header({ lang, page }: Local & { page: Page }) {
     home = pathFor(lang)
   const items = [
     ['home', ru ? 'Главная' : 'Home'],
+    ['wallpaper', ru ? 'Обои' : 'Wallpaper'],
     ['features', ru ? 'Возможности' : 'Features'],
     ['gallery', ru ? 'Галерея' : 'Gallery'],
     ['updates', ru ? 'Обновления' : 'Updates'],
@@ -95,6 +97,7 @@ export function Header({ lang, page }: Local & { page: Page }) {
             </button>
           </div>
         </div>
+        {festive && <Garland lang={lang} />}
       </header>
     </>
   )

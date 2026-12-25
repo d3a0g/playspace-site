@@ -1,0 +1,124 @@
+.garland {
+  --cord-offset: clamp(22px, var(--gutter) / 2, 78px);
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 0;
+  pointer-events: none;
+  user-select: none;
+}
+header.open .garland {
+  display: none;
+}
+.garland-wire {
+  position: absolute;
+  top: -12px;
+  left: 0;
+  transform: scaleX(-1);
+}
+/* Pin the high point between two bulbs to the cord, independently of screen width. */
+.garland-strand {
+  transform: translateX(calc(var(--cord-offset) - 255px));
+}
+.garland-strand > rect {
+  width: calc(100% + 255px);
+}
+.garland-glow {
+  transition: opacity 180ms ease-out;
+}
+.garland [data-cord][aria-pressed='false'] ~ svg .garland-glow {
+  opacity: 0;
+}
+.garland [data-cord] {
+  --length: 44px;
+  position: absolute;
+  z-index: 1;
+  right: calc(var(--cord-offset) - 22px);
+  top: 2px;
+  width: 44px;
+  height: calc(var(--length) + 32px);
+  border-radius: 22px;
+  touch-action: none;
+  pointer-events: auto;
+  cursor: grab;
+}
+.garland [data-cord].pulling {
+  cursor: grabbing;
+}
+.cord-drop {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: calc(var(--length) + var(--pull, 0px));
+  background: repeating-linear-gradient(45deg, #a96732 0 2px, #ffdb8d 2px 4px);
+  box-shadow: 0 1px 3px #261202a8;
+}
+.cord-drop::before,
+.cord-ring::before {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 6px;
+  left: calc(50% - 4px);
+  top: -3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #ac6b25, #fff4bb, #dfa047);
+  box-shadow: 0 1px 4px #22142480;
+}
+.cord-ring {
+  position: absolute;
+  top: 100%;
+  left: -8px;
+  width: 18px;
+  height: 21px;
+  border: 3px solid #ffc867;
+  border-top-color: #fff3bd;
+  border-radius: 50%;
+  box-shadow: 0 1px 2px #573805, inset 0 2px 2px #522409b0, 0 0 12px #ffae4566;
+  transition: box-shadow 180ms;
+}
+.cord-ring::before {
+  top: -6px;
+}
+[data-cord]:is(:focus-visible, :hover, .pulling) .cord-ring {
+  box-shadow: 0 0 4px #fff3ae, 0 0 17px #ffae45;
+}
+#cord-hint {
+  position: absolute;
+  white-space: nowrap;
+  bottom: 6px;
+  right: 100%;
+  padding: 7px 12px;
+  font-size: 13px;
+  font-weight: 550;
+  background: #10152df2;
+  color: #fff1d2;
+  border-radius: 8px;
+  border: 1px solid #ffd07657;
+  opacity: 0;
+  transition: opacity 150ms;
+  pointer-events: none;
+}
+[data-cord]:focus-visible #cord-hint {
+  opacity: 1;
+}
+@media (hover: hover) {
+  [data-cord]:hover:not(.pulling) #cord-hint {
+    opacity: 1;
+  }
+}
+@media (max-width: 930px) {
+  .garland [data-cord] {
+    --length: 25px;
+  }
+}
+@media (max-width: 600px) {
+  .garland [data-cord] {
+    --length: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .garland * {
+    transition: none;
+  }
+}

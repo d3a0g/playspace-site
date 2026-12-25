@@ -7,7 +7,7 @@ import {
   FileCheck2,
   LifeBuoy,
 } from 'lucide-react'
-import { base, pathFor, type Lang, fallback, dateText, sizeText } from './site'
+import { base, pathFor, type Lang, fallback, dateText, sizeText, festive } from './site'
 import feed, { type Asset as Package } from './feed'
 
 type Props = { lang: Lang }
@@ -17,6 +17,7 @@ const { latest, releases } = feed
 function Orbit() {
   return (
     <picture className="ps-sub-orbit">
+      {festive && <source srcSet={base + 'sky/winter.webp'} />}
       <source media="(max-width: 760px)" srcSet={base + 'sky/orbit-960.webp'} />
       <img src={base + 'sky/orbit-1904.webp'} alt="" fetchPriority="high" />
     </picture>
