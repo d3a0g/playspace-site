@@ -6,7 +6,6 @@ import {
   Menu,
   MessageCircle,
   Send,
-  ShieldCheck,
   X,
 } from 'lucide-react'
 import { base, pathFor, docs, repo, festive, type Lang, type Page } from './site'
@@ -32,7 +31,7 @@ export function Header({ lang, page }: Local & { page: Page }) {
     ['features', ru ? 'Возможности' : 'Features'],
     ['gallery', ru ? 'Галерея' : 'Gallery'],
     ['updates', ru ? 'Обновления' : 'Updates'],
-    ['community-plus', 'Community Plus'],
+    ['community-plus', 'Community'],
     ['roadmap', 'Roadmap'],
     ['support', ru ? 'Поддержка' : 'Support'],
   ]
@@ -132,13 +131,13 @@ export function Support({ lang }: Local) {
           <h2>{ru ? 'Нужна помощь?' : 'Need help?'}</h2>
           <p>
             {ru
-              ? 'Задайте вопрос в Telegram или сообщите об ошибке на GitHub.'
-              : 'Ask a question on Telegram or report a bug on GitHub.'}
+              ? 'Следите за новостями в Telegram. Об ошибках можно сообщить на GitHub.'
+              : 'Follow our news on Telegram. Report issues on GitHub.'}
           </p>
           <div className="actions">
-            <a className="btn primary" href="https://t.me/PlaySpaceSupport_bot">
+            <a className="btn primary" href="https://t.me/LauncherPlaySpace">
               <MessageCircle size={19} />
-              {ru ? 'Написать в поддержку' : 'Contact support'}
+              {ru ? 'Следить за новостями' : 'Follow updates'}
             </a>
             <a className="btn" href={repo + '/issues'}>
               GitHub Issues <ArrowUpRight size={17} />
@@ -149,8 +148,8 @@ export function Support({ lang }: Local) {
           <Heart size={26} />
           <p>
             {ru
-              ? 'PlaySpace полностью бесплатен. Если вам нравится лаунчер, вы можете добровольно поддержать его развитие через Robokassa.'
-              : 'PlaySpace is completely free. If you enjoy the launcher, you can make a voluntary contribution through Robokassa to support development.'}
+              ? 'Библиотека и локальные инструменты бесплатны. Поддержка проекта добровольна и не открывает доступ к Community.'
+              : 'The library and local tools are free. Voluntary contributions do not grant Community access.'}
           </p>
           <a className="textlink" href={docs + 'support/README.md' + (ru ? '' : '#in-english')}>
             {ru ? 'Поддержать проект' : 'Support the project'} <ArrowUpRight size={17} />
@@ -172,67 +171,16 @@ export function Footer({ lang }: Local) {
         <a href={docs + 'legal/README.md'}>{ru ? 'Добровольная поддержка' : 'Voluntary support'}</a>
         <a href={pathFor(lang, 'community-plus/offer')}>{ru ? 'Оферта Plus' : 'Plus offer'}</a>
         <a href={pathFor(lang, 'community-plus/privacy')}>{ru ? 'Данные Plus' : 'Plus privacy'}</a>
-        <a href={policy}>{ru ? 'Конфиденциальность' : 'Privacy'}</a>
+        <a href={policy}>{ru ? 'Конфиденциальность 2.4.1' : 'Privacy 2.4.1'}</a>
         <a href={repo}>GitHub</a>
         <a href="https://t.me/LauncherPlaySpace">
           <Send size={16} />
           Telegram
         </a>
-        <button id="privacy-open" aria-controls="site-privacy" aria-expanded="false" hidden>
-          <ShieldCheck size={16} aria-hidden="true" />
-          {ru ? 'Статистика сайта' : 'Site analytics'}
-        </button>
         <a href={pathFor(lang, 'download')} data-download="page" className="textlink">
           {ru ? 'Скачать' : 'Download'} <DownloadIcon size={16} />
         </a>
       </div>
-      <aside id="site-privacy" aria-labelledby="privacy-title" aria-describedby="privacy-description" hidden>
-        <div className="privacy-heading">
-          <ShieldCheck size={22} aria-hidden="true" />
-          <h2 id="privacy-title">{ru ? 'Статистика сайта' : 'Site analytics'}</h2>
-          <button id="privacy-close" aria-label={ru ? 'Закрыть' : 'Close'}>
-            <X size={19} aria-hidden="true" />
-          </button>
-        </div>
-        <p id="privacy-description">
-          {ru
-            ? 'Разрешите PlaySpace считать посещения сайта и нажатия на кнопки загрузки? Это поможет понять, откуда о нас узнают.'
-            : 'May PlaySpace count visits and clicks on download buttons? This helps us understand how people find us.'}
-        </p>
-        <details>
-          <summary>
-            {ru ? 'Какие данные отправляются' : 'What data is sent'}
-            <ChevronDown size={16} aria-hidden="true" />
-          </summary>
-          <p>
-            {ru
-              ? 'С вашего разрешения сайт отправляет только тип действия, категорию источника и код кампании на сервер PlaySpace. Адреса страниц и идентификаторы посетителей не передаются. Сервер не сохраняет IP в базе статистики.'
-              : 'With your permission the site sends only the action type, source category and campaign code to PlaySpace. No page addresses or visitor IDs are sent. The analytics database does not store IP addresses.'}
-          </p>
-          <p>
-            {ru
-              ? 'Сайт хранит выбор в браузере, а категории перехода — во вкладке. Измените решение внизу страницы. Отказ не влияет на скачивание. У лаунчера отдельные настройки.'
-              : 'Your browser saves this choice and keeps the categories in this tab. You can change your choice in the footer. Downloads always work. The launcher has separate settings.'}
-          </p>
-          <p>
-            {ru
-              ? 'Сводные счётчики хранятся до 24 месяцев. Отдельное посещение из них выделить нельзя.'
-              : 'We keep aggregate counts for up to 24 months. Individual visits cannot be singled out.'}
-          </p>
-          <p className="privacy-links">
-            <a href={policy} target="_blank" rel="noopener noreferrer">
-              {ru ? 'Политика конфиденциальности' : 'Privacy policy'} <ArrowUpRight size={14} aria-hidden="true" />
-            </a>
-            <a href="https://t.me/PlaySpaceSupport_bot" target="_blank" rel="noopener noreferrer">
-              {ru ? 'Задать вопрос' : 'Contact support'} <ArrowUpRight size={14} aria-hidden="true" />
-            </a>
-          </p>
-        </details>
-        <div className="privacy-choices">
-          <button className="btn compact" id="privacy-accept">{ru ? 'Разрешить' : 'Allow'}</button>
-          <button className="btn compact" id="privacy-reject">{ru ? 'Отказаться' : 'Decline'}</button>
-        </div>
-      </aside>
     </footer>
   )
 }

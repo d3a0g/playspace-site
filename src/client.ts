@@ -2,12 +2,10 @@ import '@fontsource-variable/onest'
 import './styles.css'
 import './secondary.css'
 import './community-plus.css'
-import './privacy.css'
 import './first-snow.css'
 import './garland.css'
 import { setupGarland } from './cord'
 import { setupSnow } from './snow'
-import { enableSiteAnalytics } from './analytics'
 
 const one = <T extends HTMLElement = HTMLElement>(q: string, root: ParentNode = document) =>
   root.querySelector<T>(q)!
@@ -30,7 +28,6 @@ for (const link of locales) {
     link.search = location.search
   })
 }
-let redirecting = false
 try {
   if (
     home &&
@@ -44,7 +41,6 @@ try {
     localStorage.getItem('playspace-site:lang') === 'en'
   ) {
     location.replace(locales[1].href)
-    redirecting = true
   }
 } catch {}
 
@@ -230,6 +226,3 @@ if (home) {
     }
   }
 }
-
-// Keep all existing navigation, gallery and media controls independent of analytics.
-if (!redirecting) enableSiteAnalytics(import.meta.env.VITE_ANALYTICS_ORIGIN, import.meta.env.BASE_URL)

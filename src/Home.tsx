@@ -24,7 +24,7 @@ import {
   X,
 } from 'lucide-react'
 import { base, docs, fallback, pathFor, sizeText, festive, wallpaperUrl, type Lang } from './site'
-import feed from './feed'
+import feed, { webSetup } from './feed'
 import { product } from './product'
 
 type Local = { lang: Lang }
@@ -129,15 +129,15 @@ function Hero({ lang }: Local) {
           </h1>
           <p>
             {ru
-              ? 'Бесплатный игровой лаунчер для Windows. Игровая библиотека, модификации, производительность и диагностика в одном приложении.'
-              : 'A free game launcher for Windows. Your game library, mods, performance monitoring and diagnostics in one app.'}
+              ? 'Соберите игры в одной библиотеке, настройте графику и проверьте производительность ПК. Локальные инструменты Windows доступны бесплатно и без входа.'
+              : 'Keep your games in one library, tune graphics and check PC performance. Local tools are free on Windows and require no sign-in.'}
           </p>
           <div className="actions">
             <a
               className="btn primary"
-              href={release?.setup?.url || fallback}
+              href={webSetup?.url || fallback}
               data-setup=""
-              data-download={release?.setup?.url ? 'setup' : 'page'}
+              data-download={webSetup?.url ? 'setup' : 'page'}
               referrerPolicy="no-referrer"
             >
               <Download size={21} />
@@ -150,7 +150,7 @@ function Hero({ lang }: Local) {
               aria-haspopup="dialog"
             >
               <Play size={17} fill="currentColor" />
-              {ru ? 'Смотреть трейлер' : 'Watch trailer'}
+              {ru ? 'Обзор версии 2.4' : 'Watch the 2.4 tour'}
             </a>
           </div>
           <div className="platform">
@@ -164,10 +164,10 @@ function Hero({ lang }: Local) {
                 <a href={pathFor(lang, 'updates')}>v{release.version}</a>
               </>
             )}
-            {release?.setup && (
+            {webSetup && (
               <>
                 <i />
-                {sizeText(lang, release.setup.size)}
+                {sizeText(lang, webSetup.size)}
               </>
             )}
           </div>
@@ -419,7 +419,7 @@ function Roadmap({ lang }: Local) {
       <ol>
         {[
           ['2.4', 'Performance & Doctor'],
-          ['2.5', 'Game Hub'],
+          ['2.5', ru ? 'Игровые инструменты' : 'Game tools'],
           ['2.6', 'Workshop Expansion'],
           ['2.7', 'Cloud & Connect'],
           ['3.0', 'Ecosystem'],
@@ -428,7 +428,7 @@ function Roadmap({ lang }: Local) {
             <strong>{version}</strong>
             <span>{title}</span>
             <small>
-              {!i ? (
+              {(!i || (i === 1 && feed.releases.some(v => v.version === '2.5.0'))) ? (
                 <>
                   <CircleCheck size={16} />
                   {ru ? 'Выпущено' : 'Released'}
@@ -468,7 +468,7 @@ function Modals({ lang }: Local) {
           </div>
         </div>
       </dialog>
-      <dialog id="cinema" aria-label={ru ? 'Трейлер PlaySpace' : 'PlaySpace trailer'}>
+      <dialog id="cinema" aria-label={ru ? 'Обзор PlaySpace 2.4' : 'PlaySpace 2.4 overview'}>
         <div className="player">
           {close}
           <video
@@ -488,6 +488,18 @@ export function Home({ lang }: Local) {
   return (
     <>
       <Hero lang={lang} />
+      <aside className="wrap community-note" aria-labelledby="community-news">
+        <img src={base + 'logo-96.png'} alt="" width="50" height="50" />
+        <div>
+          <h2 id="community-news">{lang === 'ru' ? 'PlaySpace Community — скоро открытие' : 'PlaySpace Community — coming soon'}</h2>
+          <p>{lang === 'ru'
+            ? 'Мы готовим серверы. Вход, профили, друзья и сообщения временно недоступны. Библиотека и мастерская работают без аккаунта PlaySpace.'
+            : 'We’re preparing our servers. Sign-in, profiles, friends and messages are temporarily unavailable. The library and Workshop work without a PlaySpace account.'}</p>
+        </div>
+        <a className="textlink" href={pathFor(lang,'community-plus')}>
+          {lang === 'ru' ? 'Подробнее' : 'Learn more'} <ArrowUpRight size={17} />
+        </a>
+      </aside>
       <Wallpaper lang={lang} />
       <Features lang={lang} />
       <Themes lang={lang} />

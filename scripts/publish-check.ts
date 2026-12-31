@@ -34,7 +34,12 @@ for (const lang of languages) {
     })) assert.ok(page.includes('name="playspace-' + name + '" content="' + value + '"'), route + ' missing release metadata')
     assert.ok(!/<form\b|href="[^"]*robokassa|\[ДД|\[HTTPS|\[ПУБЛИЧНЫЙ|placeholder|Проект для согласования|\bdraft\b|[A-Z]:[\\/](Users|LauncherPlaySpace)/i.test(main), route + ' contains draft or checkout material')
     if (route === 'community-plus') {
-      check(ru ? 'Подписка пока недоступна.' : 'Subscriptions are not available yet.')
+      check(ru ? 'Временно недоступно' : 'Temporarily unavailable')
+      check(ru ? 'Авторизация и социальные функции временно недоступны.' : 'Sign-in and social features are temporarily unavailable.')
+      check(ru ? 'Продажи закрыты.' : 'Sales are closed.')
+      check('href="https://t.me/LauncherPlaySpace"')
+      check('href="' + pathFor(lang, 'download') + '"')
+      assert.ok(!/<table\b|PlaySpaceSupport_bot|href="[^"]*checkout/i.test(main), 'Closed Community must not advertise subscriptions or offer login')
     } else {
       check(ru ? 'Продажи закрыты.' : 'Sales are closed.')
       check(version)
@@ -43,7 +48,7 @@ for (const lang of languages) {
     for (const doc of ['community-plus/offer', 'community-plus/privacy'] as const) {
       if (doc !== route) check('href="' + pathFor(lang, doc) + '"')
     }
-    if (['community-plus', 'community-plus/terms', 'community-plus/offer', snapshot].includes(route)) {
+    if (['community-plus/terms', 'community-plus/offer', snapshot].includes(route)) {
       for (const period of durations) check('>' + period[lang] + '</th><td>' + period.price + (ru ? ' ₽' : ' RUB') + '</td>')
       check(ru ? 'Автоматических списаний и автопродления нет' : 'No automatic charges or automatic renewal')
     }

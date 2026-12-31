@@ -45,8 +45,8 @@ export const meta = {
       'Что изменилось в PlaySpace. Даты выхода, краткие описания, установщики и архивы предыдущих версий из официального репозитория лаунчера.',
     ],
     'community-plus': [
-      'PlaySpace Community Plus — оформление профиля и коллекции',
-      'Дополнительное оформление профиля PlaySpace. Цены, сроки доступа, подарки и условия разовой оплаты без автопродления.',
+      'PlaySpace Community — скоро открытие',
+      'Вход и социальные функции временно недоступны. Локальные инструменты PlaySpace работают без регистрации.',
     ],
     'community-plus/offer': ['Оферта PlaySpace Community Plus', 'Условия доступа, цены, активация, подарочные коды, отказ от услуги и возвраты Community Plus.'],
     'community-plus/privacy': ['Обработка данных Community Plus', 'Как PlaySpace обрабатывает данные для разовых покупок, активации доступа и возвратов.'],
@@ -69,8 +69,8 @@ export const meta = {
       'Browse PlaySpace release dates and highlights. Read official release notes and download the installer or archive for an earlier version.',
     ],
     'community-plus': [
-      'PlaySpace Community Plus — Profile customization and collections',
-      'Optional profile customization in PlaySpace. Prices, access periods, gifts and one-time payments without automatic renewal.',
+      'PlaySpace Community — coming soon',
+      'Sign-in and social features are temporarily unavailable. Use PlaySpace local tools without registering.',
     ],
     'community-plus/offer': ['PlaySpace Community Plus public offer', 'Terms of service, pricing, activation, gift codes, cancellations and refunds for Community Plus.'],
     'community-plus/privacy': ['Community Plus data policy', 'How PlaySpace handles data for one-time payments, access and refunds.'],

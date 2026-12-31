@@ -7,8 +7,8 @@ import {
   FileCheck2,
   LifeBuoy,
 } from 'lucide-react'
-import { base, pathFor, type Lang, fallback, dateText, sizeText, festive } from './site'
-import feed, { type Asset as Package } from './feed'
+import { base, repo, pathFor, type Lang, fallback, dateText, sizeText, festive } from './site'
+import feed, { webSetup, type Asset as Package } from './feed'
 
 type Props = { lang: Lang }
 
@@ -57,7 +57,7 @@ function PackageButton({
 
 function Verification({ lang }: Props) {
   const ru = lang === 'ru'
-  const files = [latest?.setup, latest?.zip].filter((file): file is Package =>
+  const files = [webSetup, latest?.zip].filter((file): file is Package =>
     Boolean(file?.url && file.name),
   )
   return (
@@ -68,17 +68,28 @@ function Verification({ lang }: Props) {
           ? 'Перед запуском сравните SHA-256 скачанного файла с контрольной суммой для той же версии. Если они отличаются, удалите файл и скачайте его заново с GitHub.'
           : 'Before opening the file, compare its SHA-256 hash with the checksum for the same version. If they differ, delete the file and download it again from GitHub.'}
       </p>
-      {latest?.setup && ['2.4.0', '2.4.1'].includes(latest.version) && (
+      {latest?.setup && ['2.4.0', '2.4.1', '2.5.0'].includes(latest.version) && (
         <p>
           {ru
-            ? `Установщик ${latest.version} не подписан Windows Authenticode. При запуске Windows может показать предупреждение. При автоматическом обновлении PlaySpace отдельно проверяет подпись пакета.`
-            : `The ${latest.version} installer has no Windows Authenticode signature. Windows may show a warning when you run it. PlaySpace checks a separate package signature during automatic updates.`}
+            ? `Установщик ${latest.version} не подписан Windows Authenticode. Windows может показать предупреждение при запуске. При обновлении PlaySpace отдельно проверяет подпись Tauri.`
+            : `The ${latest.version} installer has no Windows Authenticode signature. Windows may show a warning when you run it. PlaySpace checks a separate Tauri signature during automatic updates.`}
         </p>
       )}
       <a className="textlink" href={latest?.checksums?.url || latest?.url || fallback}>
         <FileCheck2 size={18} aria-hidden="true" />
         {latest?.checksums?.url ? 'SHA256SUMS.txt' : ru ? 'Файлы на GitHub' : 'Files on GitHub'}
       </a>
+      {latest?.webSetup && latest.setup && (
+        <p>
+          {ru
+            ? 'Для сравнения с SHA256SUMS.txt используйте строку с исходным именем установщика '
+            : 'In SHA256SUMS.txt, compare the hash with the original installer name '}
+          <a data-download="setup-ota" href={latest.setup.url} referrerPolicy="no-referrer" style={{ overflowWrap: 'anywhere' }}>
+            {latest.setup.name}
+          </a>
+          {ru ? '. Оба файла идентичны.' : '. Both files are identical.'}
+        </p>
+      )}
       {files.length > 0 && (
         <details className="ps-sub-hash">
           <summary>
@@ -104,7 +115,7 @@ function Verification({ lang }: Props) {
 
 export function Download({ lang }: Props) {
   const ru = lang === 'ru'
-  const setup = latest?.setup
+  const setup = webSetup
   const zip = latest?.zip
   return (
     <>
@@ -117,8 +128,8 @@ export function Download({ lang }: Props) {
           </h1>
           <p className="ps-sub-lead">
             {ru
-              ? 'Бесплатный лаунчер для игр, модов и сохранений. Установите его или запустите из папки.'
-              : 'A free launcher for your games, mods and saves. Use the installer or run PlaySpace from an extracted folder.'}
+              ? 'Для библиотеки, модов и сохранений вход не нужен. PlaySpace Community временно недоступно.'
+              : 'No sign-in is needed for your library, mods or saves. PlaySpace Community is temporarily unavailable.'}
           </p>
           <div className="ps-sub-actions">
             {setup?.url && <PackageButton lang={lang} file={setup} primary />}
@@ -142,7 +153,7 @@ export function Download({ lang }: Props) {
       <section className="wrap ps-sub-install">
         <div>
           <h2>{ru ? 'Как установить' : 'How to install'}</h2>
-          <a className="textlink" href="https://t.me/PlaySpaceSupport_bot">
+          <a className="textlink" href={repo + '/issues'}>
             <LifeBuoy size={18} aria-hidden="true" />
             {ru ? 'Техническая поддержка' : 'Technical support'}
           </a>
@@ -178,8 +189,8 @@ export function Download({ lang }: Props) {
               <h3>{ru ? 'Версия в ZIP' : 'Portable ZIP'}</h3>
               <p>
                 {ru
-                  ? 'Проверьте архив и распакуйте его целиком в отдельную папку. Откройте LauncherPlaySpace.exe из этой папки. Все файлы архива должны оставаться вместе.'
-                  : 'Verify the archive and extract all of its contents into a separate folder. Open LauncherPlaySpace.exe from that folder. Keep all extracted files together.'}
+                  ? 'Проверьте архив и распакуйте его целиком в отдельную папку. Откройте LauncherPlaySpace.exe из этой папки. Установщик и ZIP используют один локальный профиль Windows. Не запускайте обе версии одновременно.'
+                  : 'Verify the archive and extract all of its contents into a separate folder. Open LauncherPlaySpace.exe from that folder. Setup and ZIP use the same local Windows profile. Do not run both copies at once.'}
               </p>
             </div>
           )}

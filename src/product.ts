@@ -46,12 +46,16 @@ export const product = {
     ],
     faq: [
       {
+        q: 'Когда откроется PlaySpace Community?',
+        a: 'Мы завершаем подготовку серверной инфраструктуры. Открытие объявим в канале PlaySpace. Регистрация, сообщения и синхронизация достижений пока недоступны.',
+      },
+      {
         q: 'Что такое PlaySpace?',
         a: 'Это бесплатный игровой лаунчер для Windows. Из него можно запускать игры из разных магазинов, управлять модами, записывать показатели компьютера и искать причины сбоев.',
       },
       {
         q: 'Сколько стоит приложение?',
-        a: 'Скачивание и все функции бесплатны. Обязательных подписок и платных преимуществ нет. Если хотите помочь развитию PlaySpace, можно добровольно поддержать проект через Robokassa.',
+        a: 'Лаунчер бесплатен. Для библиотеки, мастерской, диагностики и локальных настроек аккаунт PlaySpace не нужен.',
       },
       {
         q: 'Какие версии Windows поддерживаются?',
@@ -71,7 +75,7 @@ export const product = {
       },
       {
         q: 'Можно ли пользоваться PlaySpace без статистики?',
-        a: 'Да. Сайт и лаунчер запрашивают согласие отдельно. На сайте откройте «Статистика сайта» внизу страницы и выберите «Отказаться». В лаунчере откройте «Настройки» → «Конфиденциальность» → «Аналитика и диагностика». Там же можно удалить отправленные данные. Сделайте это до сброса ID установки.',
+        a: 'Да. Сайт не отправляет статистику посещений в PlaySpace. В версии 2.5.0 отправка телеметрии PlaySpace отключена. Для скачивания обновлений и обложек могут потребоваться внешние сервисы.',
       },
       {
         q: 'Где хранятся мои данные?',
@@ -79,7 +83,7 @@ export const product = {
       },
       {
         q: 'Как сообщить об ошибке?',
-        a: 'Напишите в бот поддержки в Telegram или создайте обращение в GitHub Issues. Укажите версии PlaySpace и Windows, шаги до сбоя и текст ошибки. Перед отправкой удалите из отчётов и снимков экрана личные данные и ключи доступа.',
+        a: 'Создайте обращение в GitHub Issues. Укажите версии PlaySpace и Windows, шаги до сбоя и текст ошибки. Не публикуйте личные данные, коды и ключи доступа.',
       },
       {
         q: 'Как изменить оформление?',
@@ -138,12 +142,16 @@ export const product = {
     ],
     faq: [
       {
+        q: 'When will PlaySpace Community open?',
+        a: 'We’re finishing server preparations. We’ll announce the opening in the PlaySpace channel. Registration, messages and achievement sync are unavailable for now.',
+      },
+      {
         q: 'What is PlaySpace?',
         a: 'PlaySpace is a free game launcher for Windows. Launch games from different stores, manage mods, record hardware performance and investigate crashes in one place.',
       },
       {
         q: 'How much does PlaySpace cost?',
-        a: 'PlaySpace is free to download and use. All features are included, with no required subscriptions or paid perks. You can support development with a voluntary contribution through Robokassa.',
+        a: 'PlaySpace is free. The library, Workshop, diagnostics and local settings work without a PlaySpace account.',
       },
       {
         q: 'Which versions of Windows are supported?',
@@ -163,7 +171,7 @@ export const product = {
       },
       {
         q: 'Can I use PlaySpace without sharing statistics?',
-        a: 'Yes. The website and launcher ask separately. On the site, open Site analytics in the footer and select Decline. In the launcher, open Settings → Privacy → Analytics and diagnostics. You can also delete uploaded data there. Do this before resetting your installation ID.',
+        a: 'Yes. This site does not send visit statistics to PlaySpace. PlaySpace telemetry is disabled in 2.5.0. Downloads such as updates and covers may use external services.',
       },
       {
         q: 'Where is my data stored?',
@@ -171,7 +179,7 @@ export const product = {
       },
       {
         q: 'How do I report a bug?',
-        a: 'Contact the support bot on Telegram or open a GitHub issue. Include your PlaySpace and Windows versions, the steps to reproduce the problem and the error message. Remove personal details and access keys from any reports or screenshots before sharing them.',
+        a: 'Open a GitHub issue. Include your PlaySpace and Windows versions, the steps to reproduce the problem and the error message. Never post personal details, codes or access keys.',
       },
       {
         q: 'How do I change the theme?',

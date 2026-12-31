@@ -156,3 +156,82 @@ test('the checked-in snapshot only links to official release files', async () =>
   assert.equal(data.totalDownloads, count)
   assert.deepEqual(data.latest, data.releases.find(r => r.version === data.latest.version))
 })
+
+function complete(version) {
+  const row = release(version)
+  push(row, 'LauncherPlaySpace-' + version + '-Setup.exe', 5)
+  push(row, 'LauncherPlaySpace-' + version + '-win-x64.zip', 2)
+  push(row, 'SHA256SUMS.txt', 0)
+  if (version === '2.5.0') push(row, 'PlaySpace-2.5.0-Setup.exe', 3)
+  return row
+}
+
+test('2.5.0 staged website rollout leaves the updater on its previous release', async () => {
+  const current = complete('2.4.1'), next = complete('2.5.0')
+  const rows = [next, current]
+  const calls = []
+  const read = async path => {
+    calls.push(path)
+    if (path === '/latest') return current
+    if (path === '/tags/v2.5.0') return next
+    return rows
+  }
+  const { latest, releases } = await collect(read, true)
+  assert.deepEqual(calls, ['?per_page=100&page=1', '/latest', '/tags/v2.5.0'])
+  assert.equal(latest.version, '2.5.0')
+  assert.equal(latest.setup.url, base + '/download/v2.5.0/LauncherPlaySpace-2.5.0-Setup.exe')
+  assert.equal(latest.webSetup.url, base + '/download/v2.5.0/PlaySpace-2.5.0-Setup.exe')
+  assert.equal(latest.webSetup.sha256, latest.setup.sha256)
+  assert.equal(latest.zip.url, base + '/download/v2.5.0/LauncherPlaySpace-2.5.0-win-x64.zip')
+  assert.equal(releases.length, 2)
+  assert.match(latest.summary.ru, /Community — скоро открытие/)
+  assert.match(latest.summary.en, /Community is coming soon/)
+})
+
+test('incomplete, private, mismatched and unavailable staged releases stop deployment', async () => {
+  const previous = complete('2.4.1')
+  for (const change of [
+    r => { r.draft = true },
+    r => { r.prerelease = true },
+    r => { r.assets.pop() },
+    r => { r.assets.splice(2, 1) },
+    r => { r.assets.at(-1).state = 'new' },
+    r => { r.assets.at(-1).digest = null },
+    r => { r.assets.push(r.assets.at(-1)) },
+    r => { r.assets[0].digest = null },
+    r => { r.assets[0].digest = 'sha256:' + 'b'.repeat(64) },
+    r => { r.assets[1].size++ },
+    r => { r.tag_name = 'v2.5.1' },
+    r => { r.assets[1].state = 'new' },
+    r => { r.assets[1].browser_download_url = 'https://example.org/' },
+  ]) {
+    const next = complete('2.5.0')
+    change(next)
+    await assert.rejects(collect(async path => path === '/latest' ? previous :
+      path === '/tags/v2.5.0' ? next : [complete('2.5.0'), previous], true))
+  }
+  await assert.rejects(collect(async path => path === '/latest' ? previous :
+    path === '/tags/v2.5.0' ? complete('2.5.0') : [previous], true))
+})
+
+test('after the OTA switch, respect 2.5.0 and newer releases without pinning 2.5.0', async () => {
+  for (const v of ['2.5.0', '2.5.1', '2.10.0', '3.0.0']) {
+    const item = complete(v)
+    const result = await collect(async path => {
+      assert(!path.includes('tags'))
+      return path === '/latest' ? item : [item]
+    }, true)
+    assert.equal(result.latest.version, v)
+  }
+})
+
+test('two matching API views still fail if web and OTA setup differ', async () => {
+  for (const field of ['digest', 'size']) {
+    const next = complete('2.5.0')
+    next.assets.at(-1)[field] = field === 'digest' ? 'sha256:' + 'c'.repeat(64) : 2048
+    await assert.rejects(collect(async path => path === '/latest' ? next : [next], true), /exact copy/)
+  }
+  const next = complete('2.5.0')
+  const result = await collect(async path => path === '/latest' ? next : [next], true)
+  assert.equal(result.totalDownloads, 5 + 2 + 3)
+})

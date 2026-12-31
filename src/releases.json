@@ -1,37 +1,81 @@
 {
-  "updatedAt": "2026-12-20T21:09:11.428Z",
-  "totalDownloads": 1931,
+  "updatedAt": "2026-12-31T10:53:03.319Z",
+  "totalDownloads": 2984,
   "latest": {
-    "version": "2.4.1",
-    "publishedAt": "2026-12-20T21:08:44.000Z",
-    "url": "https://github.com/d3a0g/playspace-releases/releases/tag/v2.4.1",
+    "version": "2.5.0",
+    "publishedAt": "2026-12-31T10:51:41.000Z",
+    "url": "https://github.com/d3a0g/playspace-releases/releases/tag/v2.5.0",
     "summary": {
-      "ru": "В онлайн-режиме PlaySpace сообщает о новых версиях при запуске. Статистику использования и отчёты об ошибках можно включить по желанию. В настройках конфиденциальности можно посмотреть состав данных, отозвать согласие и удалить отправленные события.",
-      "en": "When online, PlaySpace announces new versions on startup. Usage statistics and error reports are optional. In Privacy, review what you share, withdraw consent or delete uploaded events."
+      "ru": "Находите установленные игры, настраивайте графику и следите за нагрузкой на ПК. Smart Optimize подбирает настройки для поддерживаемых игр. В мастерской доступны моды и резервные копии сохранений. Библиотека и локальные инструменты работают без входа. PlaySpace Community — скоро открытие. Пока мы готовим серверы, регистрация, профили и сообщения недоступны.",
+      "en": "Find installed games, adjust graphics and monitor PC performance. Smart Optimize recommends settings for supported games. Manage mods and back up saves in Workshop. No sign-in is needed for your library or local tools. PlaySpace Community is coming soon. Registration, profiles and messages are unavailable while we prepare the servers."
+    },
+    "webSetup": {
+      "name": "PlaySpace-2.5.0-Setup.exe",
+      "url": "https://github.com/d3a0g/playspace-releases/releases/download/v2.5.0/PlaySpace-2.5.0-Setup.exe",
+      "size": 63412736,
+      "sha256": "f596c80f36fb88a4d66179079d81011425242a53ac225a0166e3d9699ded1ae5",
+      "downloads": 0
     },
     "setup": {
-      "name": "LauncherPlaySpace-2.4.1-Setup.exe",
-      "url": "https://github.com/d3a0g/playspace-releases/releases/download/v2.4.1/LauncherPlaySpace-2.4.1-Setup.exe",
-      "size": 13571294,
-      "sha256": "43a21014ba1a3e769022a28f148e77b0adcd413140603d7cd00162bc90e9bf9e",
+      "name": "LauncherPlaySpace-2.5.0-Setup.exe",
+      "url": "https://github.com/d3a0g/playspace-releases/releases/download/v2.5.0/LauncherPlaySpace-2.5.0-Setup.exe",
+      "size": 63412736,
+      "sha256": "f596c80f36fb88a4d66179079d81011425242a53ac225a0166e3d9699ded1ae5",
       "downloads": 0
     },
     "zip": {
-      "name": "LauncherPlaySpace-2.4.1-win-x64.zip",
-      "url": "https://github.com/d3a0g/playspace-releases/releases/download/v2.4.1/LauncherPlaySpace-2.4.1-win-x64.zip",
-      "size": 14174210,
-      "sha256": "5360d8ae3fd78545c1a5560c99879cacde23c0847bc7ddbfbe67c9cf29204528",
+      "name": "LauncherPlaySpace-2.5.0-win-x64.zip",
+      "url": "https://github.com/d3a0g/playspace-releases/releases/download/v2.5.0/LauncherPlaySpace-2.5.0-win-x64.zip",
+      "size": 49503658,
+      "sha256": "2b8faa23190f9daab02852d2bf0d51800606d97fc4027bc0c8e2808b3546b035",
       "downloads": 0
     },
     "checksums": {
       "name": "SHA256SUMS.txt",
-      "url": "https://github.com/d3a0g/playspace-releases/releases/download/v2.4.1/SHA256SUMS.txt",
+      "url": "https://github.com/d3a0g/playspace-releases/releases/download/v2.5.0/SHA256SUMS.txt",
       "size": 643,
-      "sha256": "0e83885032bc99a9958ec6538bcdd72280c674d6485d34a6aca0e1fe4efcea88",
+      "sha256": "431f2f0992c3361e106f05f94a8848d9c342ddd58c1e6a5d8c4b859f490a2877",
       "downloads": 0
     }
   },
   "releases": [
+    {
+      "version": "2.5.0",
+      "publishedAt": "2026-12-31T10:51:41.000Z",
+      "url": "https://github.com/d3a0g/playspace-releases/releases/tag/v2.5.0",
+      "summary": {
+        "ru": "Находите установленные игры, настраивайте графику и следите за нагрузкой на ПК. Smart Optimize подбирает настройки для поддерживаемых игр. В мастерской доступны моды и резервные копии сохранений. Библиотека и локальные инструменты работают без входа. PlaySpace Community — скоро открытие. Пока мы готовим серверы, регистрация, профили и сообщения недоступны.",
+        "en": "Find installed games, adjust graphics and monitor PC performance. Smart Optimize recommends settings for supported games. Manage mods and back up saves in Workshop. No sign-in is needed for your library or local tools. PlaySpace Community is coming soon. Registration, profiles and messages are unavailable while we prepare the servers."
+      },
+      "webSetup": {
+        "name": "PlaySpace-2.5.0-Setup.exe",
+        "url": "https://github.com/d3a0g/playspace-releases/releases/download/v2.5.0/PlaySpace-2.5.0-Setup.exe",
+        "size": 63412736,
+        "sha256": "f596c80f36fb88a4d66179079d81011425242a53ac225a0166e3d9699ded1ae5",
+        "downloads": 0
+      },
+      "setup": {
+        "name": "LauncherPlaySpace-2.5.0-Setup.exe",
+        "url": "https://github.com/d3a0g/playspace-releases/releases/download/v2.5.0/LauncherPlaySpace-2.5.0-Setup.exe",
+        "size": 63412736,
+        "sha256": "f596c80f36fb88a4d66179079d81011425242a53ac225a0166e3d9699ded1ae5",
+        "downloads": 0
+      },
+      "zip": {
+        "name": "LauncherPlaySpace-2.5.0-win-x64.zip",
+        "url": "https://github.com/d3a0g/playspace-releases/releases/download/v2.5.0/LauncherPlaySpace-2.5.0-win-x64.zip",
+        "size": 49503658,
+        "sha256": "2b8faa23190f9daab02852d2bf0d51800606d97fc4027bc0c8e2808b3546b035",
+        "downloads": 0
+      },
+      "checksums": {
+        "name": "SHA256SUMS.txt",
+        "url": "https://github.com/d3a0g/playspace-releases/releases/download/v2.5.0/SHA256SUMS.txt",
+        "size": 643,
+        "sha256": "431f2f0992c3361e106f05f94a8848d9c342ddd58c1e6a5d8c4b859f490a2877",
+        "downloads": 0
+      }
+    },
     {
       "version": "2.4.1",
       "publishedAt": "2026-12-20T21:08:44.000Z",
@@ -45,21 +89,21 @@
         "url": "https://github.com/d3a0g/playspace-releases/releases/download/v2.4.1/LauncherPlaySpace-2.4.1-Setup.exe",
         "size": 13571294,
         "sha256": "43a21014ba1a3e769022a28f148e77b0adcd413140603d7cd00162bc90e9bf9e",
-        "downloads": 0
+        "downloads": 1038
       },
       "zip": {
         "name": "LauncherPlaySpace-2.4.1-win-x64.zip",
         "url": "https://github.com/d3a0g/playspace-releases/releases/download/v2.4.1/LauncherPlaySpace-2.4.1-win-x64.zip",
         "size": 14174210,
         "sha256": "5360d8ae3fd78545c1a5560c99879cacde23c0847bc7ddbfbe67c9cf29204528",
-        "downloads": 0
+        "downloads": 11
       },
       "checksums": {
         "name": "SHA256SUMS.txt",
         "url": "https://github.com/d3a0g/playspace-releases/releases/download/v2.4.1/SHA256SUMS.txt",
         "size": 643,
         "sha256": "0e83885032bc99a9958ec6538bcdd72280c674d6485d34a6aca0e1fe4efcea88",
-        "downloads": 0
+        "downloads": 5
       }
     },
     {
@@ -75,7 +119,7 @@
         "url": "https://github.com/d3a0g/playspace-releases/releases/download/v2.4.0/LauncherPlaySpace-2.4.0-Setup.exe",
         "size": 13529690,
         "sha256": "437e6711688a014a0908992c6f71117b806e4ab319cc104e3bcb4f8b324f9630",
-        "downloads": 918
+        "downloads": 922
       },
       "zip": {
         "name": "LauncherPlaySpace-2.4.0-win-x64.zip",
@@ -89,7 +133,7 @@
         "url": "https://github.com/d3a0g/playspace-releases/releases/download/v2.4.0/SHA256SUMS.txt",
         "size": 643,
         "sha256": "f554cdaf90d43d66114309908021771deed9b1930769211444646beaeac60c83",
-        "downloads": 3
+        "downloads": 4
       }
     },
     {
@@ -119,7 +163,7 @@
         "url": "https://github.com/d3a0g/playspace-releases/releases/download/v2.3.0/SHA256SUMS.txt",
         "size": 559,
         "sha256": "c98e2fc28ac716fd549af68eb6c3d8d90d985266c053c1608362d116e76576f5",
-        "downloads": 3
+        "downloads": 4
       }
     },
     {
@@ -149,7 +193,7 @@
         "url": "https://github.com/d3a0g/playspace-releases/releases/download/v2.2.0/SHA256SUMS.txt",
         "size": 559,
         "sha256": "b0959c20a15f2665fd3ee3f1b80a1201f23d1e44ac0795b64f5c196e52298729",
-        "downloads": 3
+        "downloads": 4
       }
     },
     {
@@ -179,7 +223,7 @@
         "url": "https://github.com/d3a0g/playspace-releases/releases/download/v2.1.0/SHA256SUMS.txt",
         "size": 559,
         "sha256": "3fd0206a04b7b45439c1113f8a277e0827f7b2d8d05e449678bcc913136152cd",
-        "downloads": 3
+        "downloads": 4
       }
     },
     {
@@ -209,7 +253,7 @@
         "url": "https://github.com/d3a0g/playspace-releases/releases/download/v2.0.0/SHA256SUMS.txt",
         "size": 644,
         "sha256": "cc7f5528fddfe35b6761f037670e421b500fcc8e19fd0352ef8bfc393c74759b",
-        "downloads": 5
+        "downloads": 6
       }
     },
     {
@@ -239,7 +283,7 @@
         "url": "https://github.com/d3a0g/playspace-releases/releases/download/v1.0.6/SHA256SUMS.txt",
         "size": 204,
         "sha256": "f3fb9705668466114af5bcd4fb794b1ef14eb9554ce02213e8b64449a84eabe7",
-        "downloads": 3
+        "downloads": 4
       }
     },
     {
@@ -269,7 +313,7 @@
         "url": "https://github.com/d3a0g/playspace-releases/releases/download/v1.0.5/SHA256SUMS.txt",
         "size": 385,
         "sha256": "05f603fcd73d6ce01a41cf3840ec9b8949a32d3e5612f8558cc2b8e8b4ece2cd",
-        "downloads": 2
+        "downloads": 3
       }
     },
     {
@@ -293,7 +337,7 @@
         "url": "https://github.com/d3a0g/playspace-releases/releases/download/v1.0.4/SHA256SUMS.txt",
         "size": 103,
         "sha256": "0f6d54b7c9e8f222b74d2478143badafae795d66220fe58dacf954853b4ed711",
-        "downloads": 2
+        "downloads": 3
       }
     },
     {
@@ -317,7 +361,7 @@
         "url": "https://github.com/d3a0g/playspace-releases/releases/download/v1.0.3/SHA256SUMS.txt",
         "size": 103,
         "sha256": "47d5afc5746edbb0327492bbe35c65da56753f21f62ae8e15c4bbf4e277904b4",
-        "downloads": 2
+        "downloads": 3
       }
     },
     {
@@ -341,7 +385,7 @@
         "url": "https://github.com/d3a0g/playspace-releases/releases/download/v1.0.2/SHA256SUMS.txt",
         "size": 103,
         "sha256": "06402aa2f50958625d7c17ea8223f9daa970960ed89eb81e7d47a81230d474fc",
-        "downloads": 3
+        "downloads": 4
       }
     },
     {
@@ -365,7 +409,7 @@
         "url": "https://github.com/d3a0g/playspace-releases/releases/download/v1.0.1/SHA256SUMS.txt",
         "size": 95,
         "sha256": "2e2025b5db19a47e332629937e66f47e6631245f0ad04da752a770bfb5c20b05",
-        "downloads": 3
+        "downloads": 4
       }
     }
   ]

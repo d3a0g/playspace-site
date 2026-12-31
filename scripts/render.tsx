@@ -21,7 +21,7 @@ import {
   type Lang,
   type Page,
 } from '../src/site'
-import feed from '../src/feed'
+import feed, { webSetup } from '../src/feed'
 
 const manifest = 'dist/.vite/manifest.json'
 const bundle = JSON.parse(readFileSync(manifest, 'utf8'))['src/client.ts']
@@ -43,7 +43,7 @@ function Document({ lang, page }: { lang: Lang; page: Page }) {
     screenshot: absolute(base + 'shots/' + lang + '/library-1280.webp'),
     image: absolute(base + 'logo-512.png'),
     softwareVersion: feed.latest?.version,
-    downloadUrl: feed.latest?.setup?.url || fallback,
+    downloadUrl: webSetup?.url || fallback,
     releaseNotes: feed.latest?.url,
     isAccessibleForFree: true,
     sameAs: [repo, 'https://t.me/LauncherPlaySpace'],

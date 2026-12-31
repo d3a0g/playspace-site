@@ -9,6 +9,10 @@ const stableTag = /^v\d+\.\d+\.\d+$/
 
 // Editorial summaries of the public releases. Never send raw GitHub Markdown to the browser.
 const summaries = {
+  '2.5.0': {
+    ru: 'Находите установленные игры, настраивайте графику и следите за нагрузкой на ПК. Smart Optimize подбирает настройки для поддерживаемых игр. В мастерской доступны моды и резервные копии сохранений. Библиотека и локальные инструменты работают без входа. PlaySpace Community — скоро открытие. Пока мы готовим серверы, регистрация, профили и сообщения недоступны.',
+    en: 'Find installed games, adjust graphics and monitor PC performance. Smart Optimize recommends settings for supported games. Manage mods and back up saves in Workshop. No sign-in is needed for your library or local tools. PlaySpace Community is coming soon. Registration, profiles and messages are unavailable while we prepare the servers.',
+  },
   '2.4.1': {
     ru: 'В онлайн-режиме PlaySpace сообщает о новых версиях при запуске. Статистику использования и отчёты об ошибках можно включить по желанию. В настройках конфиденциальности можно посмотреть состав данных, отозвать согласие и удалить отправленные события.',
     en: 'When online, PlaySpace announces new versions on startup. Usage statistics and error reports are optional. In Privacy, review what you share, withdraw consent or delete uploaded events.',
@@ -90,6 +94,7 @@ function normalise(row) {
       ru: 'Подробный список изменений доступен на странице выпуска в GitHub.',
       en: 'Read the full list of changes on the GitHub release page.',
     },
+    ...(version === '2.5.0' ? { webSetup: readAsset(row, 'PlaySpace-2.5.0-Setup.exe') } : {}),
     setup: readAsset(row, `${base}-${version}-Setup.exe`),
     zip: readAsset(row, `${base}-${version}-win-x64.zip`),
     checksums: readAsset(row, 'SHA256SUMS.txt'),
@@ -110,7 +115,7 @@ export function snapshot(rows, latestRow, now = new Date()) {
   if (!releases.some(r => r.setup || r.zip)) throw new Error('No supported Windows release packages found')
   releases.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
   const totalDownloads = releases.reduce(
-    (sum, r) => sum + (r.setup?.downloads ?? 0) + (r.zip?.downloads ?? 0), 0,
+    (sum, r) => sum + (r.setup?.downloads ?? 0) + (r.webSetup?.downloads ?? 0) + (r.zip?.downloads ?? 0), 0,
   )
   if (!Number.isSafeInteger(totalDownloads)) throw new Error('Invalid total download count')
   return { updatedAt: now.toISOString(), totalDownloads, latest, releases }
@@ -131,7 +136,7 @@ async function get(path) {
   return response.json()
 }
 
-export async function collect(read = get) {
+export async function collect(read = get, stage250 = false) {
   const rows = []
   const firstTags = new Set()
   for (let page = 1; ; page++) {
@@ -142,11 +147,39 @@ export async function collect(read = get) {
     rows.push(...next)
     if (next.length < 100) break
   }
-  return snapshot(rows, await read('/latest'))
+  let selected = await read('/latest')
+  if (stage250) {
+    // The website may switch before the updater. Only accept the exact public
+    // release, never drafts, preview tags, guessed asset URLs or partial uploads.
+    const current = normalise(selected)
+    const [major, minor] = current.version.split('.').map(Number)
+    if (major < 2 || (major === 2 && minor < 5)) {
+      selected = await read('/tags/v2.5.0')
+      if (selected.tag_name !== 'v2.5.0') throw new Error('Unexpected public release')
+    }
+    const candidate = normalise(selected)
+    if (candidate.version === '2.5.0') {
+      const row = rows.find(v => v.tag_name === 'v2.5.0')
+      if (!row) throw new Error('2.5.0 absent from public history')
+      const copy = normalise(row)
+      if (!candidate.setup || !candidate.webSetup ||
+          candidate.webSetup.sha256 !== candidate.setup.sha256 ||
+          candidate.webSetup.size !== candidate.setup.size) {
+        throw new Error('Public PlaySpace installer must be an exact copy of the OTA installer')
+      }
+      for (const kind of ['setup', 'webSetup', 'zip', 'checksums']) {
+        const a = candidate[kind], b = copy[kind]
+        if (!a?.sha256 || !b || b.sha256 !== a.sha256 || b.size !== a.size || b.url !== a.url) {
+          throw new Error('Missing or inconsistent public 2.5.0 package')
+        }
+      }
+    }
+  }
+  return snapshot(rows, selected)
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const data = await collect()
+  const data = await collect(get, true)
   const temp = new URL('./releases.json.tmp', output)
   await writeFile(temp, JSON.stringify(data, null, 2) + '\n')
   await rename(temp, output)
