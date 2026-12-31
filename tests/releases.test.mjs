@@ -129,6 +129,10 @@ test('reads all API pages once and keeps only one copy of /latest in the count',
 
 test('the checked-in snapshot only links to official release files', async () => {
   const data = JSON.parse(await readFile(new URL('../src/releases.json', import.meta.url), 'utf8'))
+  verifySnapshot(data)
+})
+
+function verifySnapshot(data) {
   assert(Number.isFinite(Date.parse(data.updatedAt)))
   const versions = new Set()
   let count = 0
@@ -144,17 +148,50 @@ test('the checked-in snapshot only links to official release files', async () =>
       zip: `${prefix}-${r.version}-win-x64.zip`,
       checksums: 'SHA256SUMS.txt',
     }
+    if (r.version === '2.5.0') {
+      names.webSetup = 'PlaySpace-2.5.0-Setup.exe'
+      assert(r.webSetup && r.setup && r.zip && r.checksums, 'incomplete 2.5.0 release')
+      assert.match(r.setup.sha256, /^[0-9a-f]{64}$/)
+      assert.equal(r.webSetup.sha256, r.setup.sha256, 'installer hash mismatch')
+      assert.equal(r.webSetup.size, r.setup.size, 'installer size mismatch')
+    } else {
+      assert.equal(r.webSetup, undefined, 'unexpected web installer')
+    }
     for (const [type, name] of Object.entries(names)) {
       const file = r[type]
       if (!file) continue
       assert.equal(file.name, name)
       assert.equal(file.url, `${base}/download/v${r.version}/${name}`)
-      assert(file.size > 0 && file.downloads >= 0)
+      assert(Number.isSafeInteger(file.size) && file.size > 0)
+      assert(Number.isSafeInteger(file.downloads) && file.downloads >= 0)
       if (type !== 'checksums') count += file.downloads
     }
   }
   assert.equal(data.totalDownloads, count)
   assert.deepEqual(data.latest, data.releases.find(r => r.version === data.latest.version))
+}
+
+test('the snapshot counts each installer URL and ZIP, excluding checksums and signatures', () => {
+  const item = complete('2.5.0')
+  item.assets.find(a => a.name === 'PlaySpace-2.5.0-Setup.exe').download_count = 7
+  item.assets.find(a => a.name === 'SHA256SUMS.txt').download_count = 19
+  push(item, 'LauncherPlaySpace-2.5.0-Setup.exe.sig', 21)
+  const data = snapshot([item], item)
+  assert.equal(data.totalDownloads, 5 + 2 + 7)
+  verifySnapshot(data)
+  assert.throws(() => verifySnapshot({ ...data, totalDownloads: 5 + 2 }))
+  assert.throws(() => verifySnapshot({ ...data, totalDownloads: 5 + 2 + 7 + 7 }))
+  for (const change of [
+    file => { file.sha256 = 'f'.repeat(64) },
+    file => { file.size++ },
+    file => { file.url = 'https://example.org/PlaySpace-2.5.0-Setup.exe' },
+    file => { file.downloads = -1 },
+  ]) {
+    const broken = structuredClone(data)
+    change(broken.releases[0].webSetup)
+    assert.throws(() => verifySnapshot(broken))
+  }
+
 })
 
 function complete(version) {
