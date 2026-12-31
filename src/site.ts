@@ -33,11 +33,11 @@ export const sizeText = (lang: Lang, bytes: number) =>
 export const meta = {
   ru: {
     home: [
-      'PlaySpace — бесплатный игровой лаунчер для Windows',
+      'PlaySpace 2.5.0 — бесплатный игровой лаунчер для Windows',
       'Объедините игры из Steam, Epic Games и Riot. Управляйте модификациями, сравнивайте производительность игровых сессий и находите причины сбоев с PlaySpace Doctor.',
     ],
     download: [
-      'Скачать PlaySpace для Windows 10 и 11 x64 — Setup и ZIP',
+      'Скачать PlaySpace 2.5.0 для Windows 10 и 11 x64 — Setup и ZIP',
       'Скачайте последнюю версию PlaySpace бесплатно. Официальный установщик, архив ZIP, системные требования, контрольные суммы и пошаговая инструкция.',
     ],
     updates: [
@@ -57,11 +57,11 @@ export const meta = {
   },
   en: {
     home: [
-      'PlaySpace — Free game launcher for Windows',
+      'PlaySpace 2.5.0 — Free game launcher for Windows',
       'Bring your Steam, Epic Games and Riot libraries together. Manage mods, compare gaming sessions and troubleshoot your PC with PlaySpace Doctor.',
     ],
     download: [
-      'Download PlaySpace for Windows 10 and 11 x64 — Setup and ZIP',
+      'Download PlaySpace 2.5.0 for Windows 10 and 11 x64 — Setup and ZIP',
       'Get the latest free PlaySpace installer or portable ZIP. Check Windows requirements, verify checksums and follow the installation guide.',
     ],
     updates: [

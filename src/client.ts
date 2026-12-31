@@ -4,6 +4,7 @@ import './secondary.css'
 import './community-plus.css'
 import './first-snow.css'
 import './garland.css'
+import './stable.css'
 import { setupGarland } from './cord'
 import { setupSnow } from './snow'
 
@@ -85,8 +86,6 @@ if (home) {
       if (entry === current) entry.link.setAttribute('aria-current', 'location')
       else entry.link.removeAttribute('aria-current')
     }
-    if (!document.body.classList.contains('festive') && scrollY <= hero.offsetHeight)
-      hero.style.setProperty('--shift', motion.matches ? scrollY * 0.12 + 'px' : '0px')
     ticking = false
   }
   position()
@@ -121,51 +120,18 @@ if (home) {
     }
   }
 
-  function showFrame(frame: HTMLElement, prefix: string, caption: string) {
-    const img = one<HTMLImageElement>('img', frame)
-    if (img.alt === caption) return
-    img.alt = caption
-    img.srcset = [640, 1280, 2000].map((w) => prefix + '-' + w + '.webp ' + w + 'w').join(', ')
-    img.src = prefix + '-1280.webp'
-    frame.setAttribute('href', prefix + '-2000.webp')
-    if (motion.matches)
-      img.animate(
-        [
-          { opacity: 0.5, transform: 'scale(1.015)' },
-          { opacity: 1, transform: 'scale(1)' },
-        ],
-        { duration: 380, easing: 'ease-out' },
-      )
+  const looks = all<HTMLButtonElement>('[data-theme-choice]')
+  for (const choice of looks) choice.onclick = () => {
+    const { themeChoice, sky, image, caption } = choice.dataset
+    const frame = one<HTMLAnchorElement>('#themes .frame')
+    const screenshot = one<HTMLImageElement>('img', frame)
+    one('#themes').dataset.active = themeChoice
+    one<HTMLImageElement>('#themes .landscape').src = sky!
+    screenshot.alt = 'PlaySpace Atmosphere · ' + caption
+    screenshot.src = image!
+    frame.href = image!
+    for (const look of looks) look.setAttribute('aria-pressed', String(look === choice))
   }
-  const slides = all('[data-slide]')
-  let slide = 0
-  function switchSlide(i: number) {
-    slide = (i + slides.length) % slides.length
-    const { slide: prefix, caption } = slides[slide].dataset
-    showFrame(one('.stage .frame'), prefix!, caption!)
-    slides.forEach((s, j) => s.setAttribute('aria-pressed', String(j === slide)))
-  }
-  slides.forEach((s, i) => (s.onclick = () => switchSlide(i)))
-  for (const arrow of all('.slider [data-step]'))
-    arrow.onclick = () => switchSlide(slide + Number(arrow.dataset.step))
-
-  const choices = all('[data-theme-choice]')
-  for (const button of choices)
-    button.onclick = () => {
-      const { themeChoice, sky, image, caption } = button.dataset
-      one('#themes').dataset.active = themeChoice
-      one<HTMLImageElement>('.landscape').src = sky!
-      showFrame(one('#themes .frame'), image!, caption!)
-      for (const c of choices) c.setAttribute('aria-pressed', String(c === button))
-    }
-  const features = all<HTMLDetailsElement>('[data-feature]')
-  for (const item of features)
-    item.addEventListener('toggle', () => {
-      if (!item.open) return
-      showFrame(one('#features .preview .frame'), item.dataset.feature!, item.dataset.caption!)
-      for (const other of features) if (other !== item) other.open = false
-    })
-
   const viewer = one<HTMLDialogElement>('#lightbox')
   const large = one<HTMLImageElement>('img', viewer)
   const gallery = all<HTMLAnchorElement>('[data-zoom="gallery"]')
@@ -177,7 +143,13 @@ if (home) {
     large.src = link.href
     one('.viewer > div span', viewer).textContent =
       (index < 0 ? '' : index + 1 + ' / ' + gallery.length + ' · ') + caption
-    for (const arrow of all('[data-step]', viewer)) arrow.hidden = index < 0
+    one<HTMLAnchorElement>('[data-tour]').onclick = e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || !viewer.showModal || !gallery.length) return
+    e.preventDefault()
+    display(gallery[0])
+    viewer.showModal()
+  }
+  for (const arrow of all('[data-step]', viewer)) arrow.hidden = index < 0
   }
   function move(step: number) {
     if (index >= 0) display(gallery[(index + step + gallery.length) % gallery.length])
@@ -189,6 +161,12 @@ if (home) {
       display(link)
       viewer.showModal()
     }
+  one<HTMLAnchorElement>('[data-tour]').onclick = e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || !viewer.showModal || !gallery.length) return
+    e.preventDefault()
+    display(gallery[0])
+    viewer.showModal()
+  }
   for (const arrow of all('[data-step]', viewer)) arrow.onclick = () => move(Number(arrow.dataset.step))
   viewer.onkeydown = (e) => {
     if (e.key === 'ArrowRight') move(1)
@@ -199,7 +177,7 @@ if (home) {
   const video = one<HTMLVideoElement>('video', cinema)
   const trailerTitle = cinema.getAttribute('aria-label')!
   const videoTitle = video.getAttribute('aria-label')!
-  for (const trigger of all<HTMLAnchorElement>('[data-trailer], [data-wallpaper-preview]')) {
+  for (const trigger of all<HTMLAnchorElement>('[data-wallpaper-preview]')) {
     trigger.onclick = (e) => {
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !cinema.showModal) return
       e.preventDefault()
@@ -224,5 +202,49 @@ if (home) {
     dialog.onclick = (e) => {
       if (e.target === dialog) dialog.close()
     }
+  }
+}
+
+// Local filters do not send or persist user input.
+for (const field of all('[data-filter]')) {
+  const box = one<HTMLInputElement>('input', field)
+  const output = one('output', field)
+  const items = all(field.dataset.filter!).map(row => [row, row.textContent?.toLowerCase() || ''] as const)
+  field.hidden = false
+  function update() {
+    const key = box.value.trim().toLowerCase()
+    let count = 0
+    for (const [row, text] of items) {
+      row.hidden = !text.includes(key)
+      if (!row.hidden) count++
+    }
+    output.textContent = !key ? '' : count ? count + ' / ' + items.length :
+      (lang === 'ru' ? 'Нет совпадений' : 'No matches')
+  }
+  box.addEventListener('input', update)
+  if (field.dataset.filter === '.ps-sub-release') {
+    window.addEventListener('hashchange', () => {
+      if (!location.hash) return
+      box.value = ''
+      update()
+      document.getElementById(location.hash.slice(1))?.scrollIntoView()
+    })
+  }
+  update()
+}
+for (const copy of all<HTMLButtonElement>('[data-copy]')) {
+  if (!navigator.clipboard?.writeText) continue
+  copy.hidden = false
+  const label = copy.textContent
+  let timer = 0
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(copy.dataset.copy!)
+      copy.textContent = lang === 'ru' ? 'Скопировано' : 'Copied'
+    } catch {
+      copy.textContent = lang === 'ru' ? 'Выделите сумму выше и скопируйте вручную' : 'Select and copy the hash above'
+    }
+    clearTimeout(timer)
+    timer = window.setTimeout(() => { copy.textContent = label }, 2800)
   }
 }

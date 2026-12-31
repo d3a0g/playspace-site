@@ -30,7 +30,7 @@ const appIcon = <link rel="icon" type="image/png" sizes="32x32" href={base + 'lo
 function Document({ lang, page }: { lang: Lang; page: Page }) {
   const [title, description] = meta[lang][page]
   const canonical = absolute(pathFor(lang, page)),
-    image = absolute(base + 'share.jpg')
+    image = absolute(base + 'stable-250/share.jpg')
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
@@ -40,7 +40,7 @@ function Document({ lang, page }: { lang: Lang; page: Page }) {
     applicationCategory: 'GameApplication',
     operatingSystem: 'Windows 10 1809+ x64, Windows 11 x64',
     inLanguage: ['ru', 'en'],
-    screenshot: absolute(base + 'shots/' + lang + '/library-1280.webp'),
+    screenshot: absolute(base + 'stable-250/' + lang + '-library.webp'),
     image: absolute(base + 'logo-512.png'),
     softwareVersion: feed.latest?.version,
     downloadUrl: webSetup?.url || fallback,
@@ -78,14 +78,14 @@ function Document({ lang, page }: { lang: Lang; page: Page }) {
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
         <meta property="og:image" content={image} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content="PlaySpace — Enter Your Space" />
+        <meta property="og:image:width" content="1920" />
+        <meta property="og:image:height" content="1080" />
+        <meta property="og:image:alt" content={lang === 'ru' ? 'PlaySpace 2.5.0 — новогоднее обновление' : 'PlaySpace 2.5.0 — New Year Update'} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={title} />
         <meta name="twitter:description" content={description} />
         <meta name="twitter:image" content={image} />
-        <meta name="twitter:image:alt" content="PlaySpace — Enter Your Space" />
+        <meta name="twitter:image:alt" content={lang === 'ru' ? 'PlaySpace 2.5.0 — новогоднее обновление' : 'PlaySpace 2.5.0 — New Year Update'} />
         {page === 'home' && (
           <script
             type="application/ld+json"
@@ -148,7 +148,7 @@ save(
         <head>
           <meta charSet="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
-          <title>404 — PlaySpace</title>
+          <title>404 · PlaySpace</title>
           <meta name="robots" content="noindex" />
           {appIcon}
           {styles}

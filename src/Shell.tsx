@@ -5,6 +5,7 @@ import {
   Heart,
   Menu,
   MessageCircle,
+  Search,
   Send,
   X,
 } from 'lucide-react'
@@ -27,13 +28,11 @@ export function Header({ lang, page }: Local & { page: Page }) {
     home = pathFor(lang)
   const items = [
     ['home', ru ? 'Главная' : 'Home'],
-    ['wallpaper', ru ? 'Обои' : 'Wallpaper'],
     ['features', ru ? 'Возможности' : 'Features'],
     ['gallery', ru ? 'Галерея' : 'Gallery'],
     ['updates', ru ? 'Обновления' : 'Updates'],
     ['community-plus', 'Community'],
-    ['roadmap', 'Roadmap'],
-    ['support', ru ? 'Поддержка' : 'Support'],
+    ['support', ru ? 'Помощь' : 'Help'],
   ]
   return (
     <>
@@ -106,8 +105,12 @@ export function Header({ lang, page }: Local & { page: Page }) {
 export function FAQ({ lang }: Local) {
   return (
     <section className="wrap section faq" id="faq">
-      <h2>{lang === 'ru' ? 'Частые вопросы' : 'Frequently asked questions'}</h2>
+      <div><div className="eyebrow">{lang === 'ru' ? 'Помощь' : 'Help'}</div><h2>{lang === 'ru' ? 'Частые вопросы' : 'Frequently asked questions'}</h2></div>
       <div>
+        <div className="filter-field" data-filter="#faq details" hidden>
+          <Search size={18}/><input type="search" autoComplete="off" maxLength={70} placeholder={lang==='ru'?'Поиск по вопросам и ответам':'Search questions and answers'} aria-label={lang==='ru'?'Поиск по вопросам':'Search FAQ'}/>
+          <output aria-live="polite"/>
+        </div>
         {product[lang].faq.map(({ q, a }) => (
           <details key={q}>
             <summary>
@@ -162,24 +165,31 @@ export function Support({ lang }: Local) {
 
 export function Footer({ lang }: Local) {
   const ru = lang === 'ru'
-  const policy = docs + '2.4.1/PRIVACY_POLICY_' + lang.toUpperCase() + '.md'
+  const policy = docs + 'PRIVACY.md'
   return (
     <footer>
-      <div className="wrap bottom">
-        <Brand lang={lang} />
-        <a href={docs + 'README.md'}>{ru ? 'Документация' : 'Documentation'}</a>
-        <a href={docs + 'legal/README.md'}>{ru ? 'Добровольная поддержка' : 'Voluntary support'}</a>
-        <a href={pathFor(lang, 'community-plus/offer')}>{ru ? 'Оферта Plus' : 'Plus offer'}</a>
-        <a href={pathFor(lang, 'community-plus/privacy')}>{ru ? 'Данные Plus' : 'Plus privacy'}</a>
-        <a href={policy}>{ru ? 'Конфиденциальность 2.4.1' : 'Privacy 2.4.1'}</a>
-        <a href={repo}>GitHub</a>
-        <a href="https://t.me/LauncherPlaySpace">
-          <Send size={16} />
-          Telegram
-        </a>
-        <a href={pathFor(lang, 'download')} data-download="page" className="textlink">
-          {ru ? 'Скачать' : 'Download'} <DownloadIcon size={16} />
-        </a>
+      <div className="wrap footer-grid">
+        <div><Brand lang={lang}/><p>{ru?'Игровой лаунчер для Windows':'Game launcher for Windows'}</p></div>
+        <div><strong>{ru?'Приложение':'Application'}</strong>
+          <a href={pathFor(lang,'download')} data-download="page">{ru?'Скачать':'Download'}</a>
+          <a href={pathFor(lang,'updates')}>{ru?'История версий':'Release history'}</a>
+          <a href={pathFor(lang)+'#wallpaper'}>Wallpaper Engine</a>
+          <a href={pathFor(lang,'community-plus')}>Community</a>
+        </div>
+        <div><strong>{ru?'Ресурсы':'Resources'}</strong>
+          <a href={docs + '2.5.0/GUIDE_' + lang.toUpperCase() + '.md'}>{ru?'Руководство 2.5.0':'2.5.0 guide'}</a>
+          <a href={docs+'README.md'}>{ru?'Документация':'Documentation'}</a>
+          <a href={repo}>GitHub</a>
+          <a href="https://t.me/LauncherPlaySpace"><Send size={14}/> Telegram</a>
+          <a href={docs+'legal/README.md'}>{ru?'Добровольная поддержка':'Voluntary support'}</a>
+        </div>
+        <div><strong>{ru?'Документы':'Documents'}</strong>
+          <a href={policy}>{ru?'Данные PlaySpace':'PlaySpace data'}</a>
+          <a href={repo+'/blob/main/LICENSE'}>{ru?'Лицензия MIT':'MIT license'}</a>
+          <a href={pathFor(lang,'community-plus/offer')}>{ru?'Оферта Plus':'Plus offer'}</a>
+          <a href={pathFor(lang,'community-plus/privacy')}>{ru?'Данные Plus':'Plus privacy'}</a>
+          <a href={pathFor(lang,'community-plus/archive')}>{ru?'Архив документов':'Document archive'}</a>
+        </div>
       </div>
     </footer>
   )

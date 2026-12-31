@@ -6,6 +6,7 @@ import {
   FileArchive,
   FileCheck2,
   LifeBuoy,
+  Search,
 } from 'lucide-react'
 import { base, repo, pathFor, type Lang, fallback, dateText, sizeText, festive } from './site'
 import feed, { webSetup, type Asset as Package } from './feed'
@@ -104,7 +105,10 @@ function Verification({ lang }: Props) {
           {files.map((file) => (
             <div key={file.name}>
               <code>{`Get-FileHash -Algorithm SHA256 -LiteralPath ".\\${file.name}"`}</code>
-              {file.sha256 && <samp>SHA-256 · {file.sha256}</samp>}
+                      {file.sha256 && <>
+                <samp>SHA-256 · {file.sha256}</samp>
+                <button hidden data-copy={file.sha256} aria-live="polite" type="button" className="textlink">{ru?'Скопировать SHA-256':'Copy SHA-256'}</button>
+              </>}
             </div>
           ))}
         </details>
@@ -119,17 +123,18 @@ export function Download({ lang }: Props) {
   const zip = latest?.zip
   return (
     <>
-      <div className="ps-sub-hero">
+      <div className="ps-sub-hero setup-intro">
         <Orbit />
         <div className="wrap">
-          <div className="eyebrow">Windows 10 / 11 · x64</div>
+          <div className="setup-copy">
+          <div className="eyebrow">Stable {latest?.version} · Windows 10 / 11 x64</div>
           <h1>
             {ru ? 'Скачать' : 'Download'} <span>PlaySpace</span>
           </h1>
           <p className="ps-sub-lead">
             {ru
-              ? 'Для библиотеки, модов и сохранений вход не нужен. PlaySpace Community временно недоступно.'
-              : 'No sign-in is needed for your library, mods or saves. PlaySpace Community is temporarily unavailable.'}
+              ? 'Для обычной установки выберите Setup. Вариант ZIP запускается после распаковки. Оба используют один локальный профиль Windows.'
+              : 'Choose Setup for a guided installation or extract the ZIP to run the app directly. Both use the same local Windows profile.'}
           </p>
           <div className="ps-sub-actions">
             {setup?.url && <PackageButton lang={lang} file={setup} primary />}
@@ -148,8 +153,11 @@ export function Download({ lang }: Props) {
               {ru ? 'Что нового' : 'What’s new'} <ArrowRight size={16} aria-hidden="true" />
             </a>
           </div>
+          </div>
+          <figure className="setup-shot"><img src={base+'stable-250/setup.webp'} width="1100" height="700" alt={ru?'Окно завершения установки PlaySpace':'PlaySpace setup completed, Russian interface'}/></figure>
         </div>
       </div>
+      <div className="wrap setup-status">{ru?'Библиотека и локальные инструменты доступны без входа.':'No sign-in required for your library and local tools.'} <a className="textlink" href={pathFor(lang,'community-plus')}>{ru?'Почему Community недоступно?':'Why is Community unavailable?'}</a></div>
       <section className="wrap ps-sub-install">
         <div>
           <h2>{ru ? 'Как установить' : 'How to install'}</h2>
@@ -218,6 +226,7 @@ export function Updates({ lang }: Props) {
         <div className="wrap">
           <div className="eyebrow">PlaySpace · Windows x64</div>
           <h1>{ru ? 'История версий' : 'Release history'}</h1>
+          <p className="ps-sub-lead">{ru?'Начните с актуальной версии или найдите установщик предыдущего выпуска.':'Get the current release or find an installer from a previous version.'}</p>
           <a className="btn primary" href={pathFor(lang, 'download')} data-download="page">
             <ArrowDownToLine size={19} aria-hidden="true" />
             {ru ? 'Скачать PlaySpace' : 'Download PlaySpace'} {latest?.version}
@@ -234,6 +243,10 @@ export function Updates({ lang }: Props) {
         </div>
       </div>
       <div className="wrap ps-sub-versions">
+        <div className="filter-field" data-filter=".ps-sub-release" hidden>
+          <Search size={18}/><input type="search" autoComplete="off" maxLength={70} placeholder={ru?'Поиск по версии или названию функции':'Find a release or feature'} aria-label={ru?'Поиск обновлений':'Search releases'}/>
+          <output aria-live="polite"/>
+        </div>
         {releases?.length ? (
           releases.map((release) => (
             <article className="ps-sub-release" key={release.version} id={'v' + release.version}>

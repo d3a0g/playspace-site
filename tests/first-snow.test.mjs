@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 const { isNewYear, wallpaperUrl } = await tsImport('../src/site.ts', import.meta.url)
 const { Home } = await tsImport('../src/Home.tsx', import.meta.url)
-const { Header } = await tsImport('../src/Shell.tsx', import.meta.url)
+const { Footer } = await tsImport('../src/Shell.tsx', import.meta.url)
 
 test('Daily builds enable festive decorations from December 1 through January 14 UTC', () => {
   for (const [iso, expected] of [
@@ -19,14 +19,17 @@ test('Daily builds enable festive decorations from December 1 through January 14
 })
 
 for (const lang of ['ru', 'en']) {
-  test(lang + ' links to the Workshop and keeps both videos opt-in', () => {
+  test(lang + ' links to the Workshop and keeps wallpaper opt-in and offers the current screenshot tour', () => {
     const home = renderToStaticMarkup(createElement(Home, { lang }))
-    const header = renderToStaticMarkup(createElement(Header, { lang, page: 'updates' }))
-    assert.ok(header.includes((lang === 'ru' ? '/' : '/en/') + '#wallpaper"'))
+    const footer = renderToStaticMarkup(createElement(Footer, { lang, page: 'updates' }))
+    assert.ok(footer.includes((lang === 'ru' ? '/' : '/en/') + '#wallpaper"'))
     assert.ok(home.includes('id="wallpaper"'))
     assert.ok(home.includes('href="' + wallpaperUrl + '"'))
     assert.ok(home.includes('first-snow/preview.mp4"'))
-    assert.equal((home.match(/data-trailer=/g) || []).length, 1)
+    assert.doesNotMatch(home, /data-trailer|\/film\/|youtube\.com|youtu\.be/)
+    assert.equal((home.match(/data-tour=/g) || []).length, 1)
+    assert.equal((home.match(/data-zoom="gallery"/g) || []).length, 8)
+    assert.ok(home.includes('/stable-250/' + lang + '-library.webp'))
     assert.equal((home.match(/data-wallpaper-preview=/g) || []).length, 1)
     assert.doesNotMatch(home, /<(?:source|video|link)\b[^>]*\.mp4/)
     assert.doesNotMatch(home, /<(?:source|video|link|img|iframe)\b[^>]*steamcommunity\.com/)

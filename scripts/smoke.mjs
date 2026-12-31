@@ -31,7 +31,7 @@ const log = {
 const save = () => writeFileSync(join(dir, 'smoke.json'), JSON.stringify(log, null, 2))
 const browser = await chromium.launch({
   headless: true,
-  channel: process.env.BROWSER_CHANNEL || 'msedge',
+  ...(process.env.BROWSER_EXECUTABLE ? { executablePath: process.env.BROWSER_EXECUTABLE } : { channel: process.env.BROWSER_CHANNEL || 'msedge' }),
   args: ['--disable-background-networking', '--mute-audio'],
   env: { ...process.env, TMP: temp, TEMP: temp, TMPDIR: temp },
 })
@@ -248,40 +248,26 @@ async function routeChecks(lang, leaf) {
     await close()
   }
 }
-async function slides(p) {
-  const buttons = p.locator('[data-slide]')
-  const stage = p.locator('.stage a[data-zoom]')
-  const count = await buttons.count()
-  assert.ok(count >= 2)
-  const images = []
-  async function check(i) {
-    const button = buttons.nth(i),
-      prefix = await button.getAttribute('data-slide')
-    assert.equal(await button.getAttribute('aria-pressed'), 'true')
-    assert.equal(await stage.getAttribute('href'), prefix + '-2000.webp')
-    await p.waitForFunction((prefix) => {
-      const img = document.querySelector('.stage img[data-main]')
-      return img?.complete && img.naturalWidth > 0 && img.currentSrc.includes(prefix + '-')
-    }, prefix)
-    return prefix
-  }
-  for (let i = 0; i < count; i++) {
-    await buttons.nth(i).press('Enter')
-    images.push(await check(i))
-  }
-  assert.equal(new Set(images).size, count)
-  await p.locator('.slider [data-step="1"]').click()
-  await check(0)
-  await p.locator('.slider [data-step="-1"]').click()
-  await check(count - 1)
-  await stage.press('Enter')
-  const viewer = p.locator('dialog#lightbox')
-  await viewer.waitFor({ state: 'visible' })
-  assert.equal(await viewer.locator('[data-step]:visible').count(), 0)
-  assert.equal(await viewer.locator('img').getAttribute('src'), await stage.evaluate((a) => a.href))
-  await viewer.locator('[data-close]').click()
-  await viewer.waitFor({ state: 'hidden' })
-  return images
+async function tour(p) {
+  const button = p.locator('[data-tour]')
+  const modal = p.locator('#lightbox')
+  await button.press('Enter')
+  await modal.waitFor({state:'visible'})
+  await p.waitForFunction(()=> document.querySelector('#lightbox img').naturalWidth > 0)
+  assert.ok((await modal.locator('img').getAttribute('src')).endsWith('-library.webp'))
+  await p.keyboard.press('ArrowRight')
+  assert.ok((await modal.locator('img').getAttribute('src')).endsWith('-list.webp'))
+  await p.keyboard.press('Escape')
+  await modal.waitFor({state:'hidden'})
+  assert.ok(await button.evaluate(el => el === document.activeElement))
+}
+async function features(p) {
+  const cards = p.locator('#features article')
+  assert.equal(await cards.count(),7)
+  const headings=await cards.locator('h3').allTextContents()
+  assert.equal(new Set(headings).size,7)
+  assert.ok((await cards.locator('p').allTextContents()).every(t=>t.trim().length>30))
+  return headings
 }
 async function sections(p, id, min) {
   const details = p.locator('#' + id + ' details')
@@ -300,21 +286,6 @@ async function sections(p, id, min) {
     }
     await p.waitForFunction((n) => n.open, await d.elementHandle())
     assert.ok((await d.innerText()).trim().length > title.length, 'Missing ' + title + ' content')
-    if (id === 'features') {
-      const prefix = await d.getAttribute('data-feature')
-      await p.waitForFunction(
-        (prefix) =>
-          document.querySelector('#features .preview .frame')?.getAttribute('href') === prefix + '-2000.webp',
-        prefix,
-      )
-      assert.equal(await p.locator('#features details[open]').count(), 1)
-      const thumb = p.locator('#features .frame:visible img').first()
-      await thumb.scrollIntoViewIfNeeded()
-      await p.waitForFunction(
-        ({ n, prefix }) => n.complete && n.naturalWidth > 0 && n.currentSrc.includes(prefix + '-'),
-        { n: await thumb.elementHandle(), prefix },
-      )
-    }
     if (id === 'faq') {
       await s.press('Space')
       assert.equal(await d.evaluate((n) => n.open), false)
@@ -345,7 +316,7 @@ async function themes(p) {
     }))
     result.id = await button.getAttribute('data-theme-choice')
     assert.equal(result.section, result.id)
-    assert.ok(result.src.includes((await button.getAttribute('data-image')) + '-'))
+    assert.ok(result.src.endsWith(await button.getAttribute('data-image')))
     result.sky = await button.getAttribute('data-sky')
     await p.waitForFunction((sky) => {
       const el = document.querySelector('#themes .landscape')
@@ -407,7 +378,7 @@ async function gallery(p) {
   return previews
 }
 async function movie(p, streams) {
-  const link = p.locator('a[data-trailer]').first()
+  const link = p.locator('a[data-wallpaper-preview]').first()
   const modal = p.locator('dialog#cinema')
   await link.scrollIntoViewIfNeeded()
   await p.waitForTimeout(200)
@@ -440,7 +411,7 @@ async function movie(p, streams) {
       (document.querySelector('#cinema video').paused &&
         !document.querySelector('#cinema video').hasAttribute('src')),
   )
-  assert.ok(await link.evaluate((a) => a === document.activeElement), 'restore trailer focus')
+  assert.ok(await link.evaluate((a) => a === document.activeElement), 'restore wallpaper preview focus')
   return result
 }
 async function interactions(lang, mode) {
@@ -449,8 +420,8 @@ async function interactions(lang, mode) {
   try {
     await loaded(p, address(lang), lang)
     for (const [name, fn] of [
-      ['slides', () => slides(p)],
-      ['features', () => sections(p, 'features', 7)],
+      ['tour', () => tour(p)],
+      ['features', () => features(p)],
       ['faq', () => sections(p, 'faq', 11)],
       ['themes', () => themes(p)],
       ['gallery', () => gallery(p)],
